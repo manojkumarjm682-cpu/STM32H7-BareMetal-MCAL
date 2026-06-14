@@ -1,0 +1,30 @@
+################################################################################
+# Automatically-generated file. Do not edit!
+# Toolchain: GNU Tools for STM32 (13.3.rel1)
+################################################################################
+
+# Add inputs and outputs from these tool invocations to the build variables 
+C_SRCS += \
+../FreeRTOS/portable/GCC/TriCore_1782/port.c \
+../FreeRTOS/portable/GCC/TriCore_1782/porttrap.c 
+
+OBJS += \
+./FreeRTOS/portable/GCC/TriCore_1782/port.o \
+./FreeRTOS/portable/GCC/TriCore_1782/porttrap.o 
+
+C_DEPS += \
+./FreeRTOS/portable/GCC/TriCore_1782/port.d \
+./FreeRTOS/portable/GCC/TriCore_1782/porttrap.d 
+
+
+# Each subdirectory must supply rules for building sources it contributes
+FreeRTOS/portable/GCC/TriCore_1782/%.o FreeRTOS/portable/GCC/TriCore_1782/%.su FreeRTOS/portable/GCC/TriCore_1782/%.cyclo: ../FreeRTOS/portable/GCC/TriCore_1782/%.c FreeRTOS/portable/GCC/TriCore_1782/subdir.mk
+	arm-none-eabi-gcc "$<" -mcpu=cortex-m7 -std=gnu11 -DSTM32 -DSTM32H7SINGLE -DSTM32H7 -DSTM32H7A3ZITxQ -c -I../Inc -I"/Users/manoj/STM32CubeIDE/workspace_STM32H7/Bare_metal_STM32H7A3ZIT6Q/Inc" -I"/Users/manoj/STM32CubeIDE/workspace_STM32H7/Bare_metal_STM32H7A3ZIT6Q/FreeRTOS/include" -I"/Users/manoj/STM32CubeIDE/workspace_STM32H7/Bare_metal_STM32H7A3ZIT6Q/FreeRTOS/portable/GCC/ARM_CM7/r0p1" -Os -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
+
+clean: clean-FreeRTOS-2f-portable-2f-GCC-2f-TriCore_1782
+
+clean-FreeRTOS-2f-portable-2f-GCC-2f-TriCore_1782:
+	-$(RM) ./FreeRTOS/portable/GCC/TriCore_1782/port.cyclo ./FreeRTOS/portable/GCC/TriCore_1782/port.d ./FreeRTOS/portable/GCC/TriCore_1782/port.o ./FreeRTOS/portable/GCC/TriCore_1782/port.su ./FreeRTOS/portable/GCC/TriCore_1782/porttrap.cyclo ./FreeRTOS/portable/GCC/TriCore_1782/porttrap.d ./FreeRTOS/portable/GCC/TriCore_1782/porttrap.o ./FreeRTOS/portable/GCC/TriCore_1782/porttrap.su
+
+.PHONY: clean-FreeRTOS-2f-portable-2f-GCC-2f-TriCore_1782
+

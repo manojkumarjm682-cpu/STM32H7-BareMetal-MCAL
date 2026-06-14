@@ -1,0 +1,1573 @@
+
+Bare_metal_STM32H7A3ZIT6Q.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   000002ac  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000f40  080002ac  080002ac  000012ac  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000024  080011ec  080011ec  000021ec  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .init_array   00000004  08001210  08001210  00002210  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .fini_array   00000004  08001214  08001214  00002214  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  5 .data         00000004  24000000  08001218  00003000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .bss          0000513c  24000004  0800121c  00003004  2**2
+                  ALLOC
+  7 ._user_heap_stack 00000600  24005140  0800121c  00003140  2**0
+                  ALLOC
+  8 .ARM.attributes 0000002e  00000000  00000000  00003004  2**0
+                  CONTENTS, READONLY
+  9 .comment      00000043  00000000  00000000  00003032  2**0
+                  CONTENTS, READONLY
+ 10 .debug_frame  0000004c  00000000  00000000  00003078  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+080002ac <__do_global_dtors_aux>:
+ 80002ac:	b510      	push	{r4, lr}
+ 80002ae:	4c05      	ldr	r4, [pc, #20]	@ (80002c4 <__do_global_dtors_aux+0x18>)
+ 80002b0:	7823      	ldrb	r3, [r4, #0]
+ 80002b2:	b933      	cbnz	r3, 80002c2 <__do_global_dtors_aux+0x16>
+ 80002b4:	4b04      	ldr	r3, [pc, #16]	@ (80002c8 <__do_global_dtors_aux+0x1c>)
+ 80002b6:	b113      	cbz	r3, 80002be <__do_global_dtors_aux+0x12>
+ 80002b8:	4804      	ldr	r0, [pc, #16]	@ (80002cc <__do_global_dtors_aux+0x20>)
+ 80002ba:	f3af 8000 	nop.w
+ 80002be:	2301      	movs	r3, #1
+ 80002c0:	7023      	strb	r3, [r4, #0]
+ 80002c2:	bd10      	pop	{r4, pc}
+ 80002c4:	24000004 	.word	0x24000004
+ 80002c8:	00000000 	.word	0x00000000
+ 80002cc:	080011d4 	.word	0x080011d4
+
+080002d0 <frame_dummy>:
+ 80002d0:	b508      	push	{r3, lr}
+ 80002d2:	4b03      	ldr	r3, [pc, #12]	@ (80002e0 <frame_dummy+0x10>)
+ 80002d4:	b11b      	cbz	r3, 80002de <frame_dummy+0xe>
+ 80002d6:	4903      	ldr	r1, [pc, #12]	@ (80002e4 <frame_dummy+0x14>)
+ 80002d8:	4803      	ldr	r0, [pc, #12]	@ (80002e8 <frame_dummy+0x18>)
+ 80002da:	f3af 8000 	nop.w
+ 80002de:	bd08      	pop	{r3, pc}
+ 80002e0:	00000000 	.word	0x00000000
+ 80002e4:	24000008 	.word	0x24000008
+ 80002e8:	080011d4 	.word	0x080011d4
+
+080002ec <LED1_Task>:
+ 80002ec:	b508      	push	{r3, lr}
+ 80002ee:	f44f 60fa 	mov.w	r0, #2000	@ 0x7d0
+ 80002f2:	f000 fead 	bl	8001050 <vTaskDelay>
+ 80002f6:	e7fa      	b.n	80002ee <LED1_Task+0x2>
+
+080002f8 <LED2_Task>:
+ 80002f8:	b508      	push	{r3, lr}
+ 80002fa:	f640 30b8 	movw	r0, #3000	@ 0xbb8
+ 80002fe:	f000 fea7 	bl	8001050 <vTaskDelay>
+ 8000302:	e7fa      	b.n	80002fa <LED2_Task+0x2>
+
+08000304 <LED3_Task>:
+ 8000304:	b508      	push	{r3, lr}
+ 8000306:	f44f 607a 	mov.w	r0, #4000	@ 0xfa0
+ 800030a:	f000 fea1 	bl	8001050 <vTaskDelay>
+ 800030e:	e7fa      	b.n	8000306 <LED3_Task+0x2>
+
+08000310 <Button_Task>:
+ 8000310:	b538      	push	{r3, r4, r5, lr}
+ 8000312:	4c08      	ldr	r4, [pc, #32]	@ (8000334 <Button_Task+0x24>)
+ 8000314:	4d08      	ldr	r5, [pc, #32]	@ (8000338 <Button_Task+0x28>)
+ 8000316:	6923      	ldr	r3, [r4, #16]
+ 8000318:	049a      	lsls	r2, r3, #18
+ 800031a:	d407      	bmi.n	800032c <Button_Task+0x1c>
+ 800031c:	696b      	ldr	r3, [r5, #20]
+ 800031e:	f023 0301 	bic.w	r3, r3, #1
+ 8000322:	616b      	str	r3, [r5, #20]
+ 8000324:	2064      	movs	r0, #100	@ 0x64
+ 8000326:	f000 fe93 	bl	8001050 <vTaskDelay>
+ 800032a:	e7f4      	b.n	8000316 <Button_Task+0x6>
+ 800032c:	6923      	ldr	r3, [r4, #16]
+ 800032e:	049b      	lsls	r3, r3, #18
+ 8000330:	d4fc      	bmi.n	800032c <Button_Task+0x1c>
+ 8000332:	e7f7      	b.n	8000324 <Button_Task+0x14>
+ 8000334:	58020800 	.word	0x58020800
+ 8000338:	58020400 	.word	0x58020400
+
+0800033c <GPIO_GetConfigByMode>:
+ 800033c:	2805      	cmp	r0, #5
+ 800033e:	d805      	bhi.n	800034c <GPIO_GetConfigByMode+0x10>
+ 8000340:	2803      	cmp	r0, #3
+ 8000342:	d806      	bhi.n	8000352 <GPIO_GetConfigByMode+0x16>
+ 8000344:	2802      	cmp	r0, #2
+ 8000346:	d009      	beq.n	800035c <GPIO_GetConfigByMode+0x20>
+ 8000348:	2803      	cmp	r0, #3
+ 800034a:	d00a      	beq.n	8000362 <GPIO_GetConfigByMode+0x26>
+ 800034c:	2300      	movs	r3, #0
+ 800034e:	461a      	mov	r2, r3
+ 8000350:	e001      	b.n	8000356 <GPIO_GetConfigByMode+0x1a>
+ 8000352:	2300      	movs	r3, #0
+ 8000354:	2202      	movs	r2, #2
+ 8000356:	700b      	strb	r3, [r1, #0]
+ 8000358:	704a      	strb	r2, [r1, #1]
+ 800035a:	4770      	bx	lr
+ 800035c:	2301      	movs	r3, #1
+ 800035e:	2200      	movs	r2, #0
+ 8000360:	e7f9      	b.n	8000356 <GPIO_GetConfigByMode+0x1a>
+ 8000362:	2301      	movs	r3, #1
+ 8000364:	e7f3      	b.n	800034e <GPIO_GetConfigByMode+0x12>
+	...
+
+08000368 <GPIO_BASEADDR_TO_CODE>:
+ 8000368:	4b08      	ldr	r3, [pc, #32]	@ (800038c <GPIO_BASEADDR_TO_CODE+0x24>)
+ 800036a:	4298      	cmp	r0, r3
+ 800036c:	d00a      	beq.n	8000384 <GPIO_BASEADDR_TO_CODE+0x1c>
+ 800036e:	f503 6380 	add.w	r3, r3, #1024	@ 0x400
+ 8000372:	4298      	cmp	r0, r3
+ 8000374:	d008      	beq.n	8000388 <GPIO_BASEADDR_TO_CODE+0x20>
+ 8000376:	f503 6380 	add.w	r3, r3, #1024	@ 0x400
+ 800037a:	1ac3      	subs	r3, r0, r3
+ 800037c:	4258      	negs	r0, r3
+ 800037e:	4158      	adcs	r0, r3
+ 8000380:	0040      	lsls	r0, r0, #1
+ 8000382:	4770      	bx	lr
+ 8000384:	2000      	movs	r0, #0
+ 8000386:	4770      	bx	lr
+ 8000388:	2001      	movs	r0, #1
+ 800038a:	4770      	bx	lr
+ 800038c:	58020000 	.word	0x58020000
+
+08000390 <EXTI15_10_IRQHandler>:
+ 8000390:	f04f 43b0 	mov.w	r3, #1476395008	@ 0x58000000
+ 8000394:	f44f 5200 	mov.w	r2, #8192	@ 0x2000
+ 8000398:	f8c3 2088 	str.w	r2, [r3, #136]	@ 0x88
+ 800039c:	4a02      	ldr	r2, [pc, #8]	@ (80003a8 <EXTI15_10_IRQHandler+0x18>)
+ 800039e:	6953      	ldr	r3, [r2, #20]
+ 80003a0:	f083 0301 	eor.w	r3, r3, #1
+ 80003a4:	6153      	str	r3, [r2, #20]
+ 80003a6:	4770      	bx	lr
+ 80003a8:	58020400 	.word	0x58020400
+
+080003ac <GPIO_Init>:
+ 80003ac:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80003ae:	e890 0034 	ldmia.w	r0, {r2, r4, r5}
+ 80003b2:	4601      	mov	r1, r0
+ 80003b4:	2303      	movs	r3, #3
+ 80003b6:	0060      	lsls	r0, r4, #1
+ 80003b8:	2d03      	cmp	r5, #3
+ 80003ba:	fa03 f300 	lsl.w	r3, r3, r0
+ 80003be:	ea6f 0303 	mvn.w	r3, r3
+ 80003c2:	d82b      	bhi.n	800041c <GPIO_Init+0x70>
+ 80003c4:	6814      	ldr	r4, [r2, #0]
+ 80003c6:	fa05 f000 	lsl.w	r0, r5, r0
+ 80003ca:	4023      	ands	r3, r4
+ 80003cc:	6013      	str	r3, [r2, #0]
+ 80003ce:	6813      	ldr	r3, [r2, #0]
+ 80003d0:	4318      	orrs	r0, r3
+ 80003d2:	6010      	str	r0, [r2, #0]
+ 80003d4:	684b      	ldr	r3, [r1, #4]
+ 80003d6:	2501      	movs	r5, #1
+ 80003d8:	6948      	ldr	r0, [r1, #20]
+ 80003da:	409d      	lsls	r5, r3
+ 80003dc:	fa00 f403 	lsl.w	r4, r0, r3
+ 80003e0:	6850      	ldr	r0, [r2, #4]
+ 80003e2:	005b      	lsls	r3, r3, #1
+ 80003e4:	ea20 0005 	bic.w	r0, r0, r5
+ 80003e8:	6050      	str	r0, [r2, #4]
+ 80003ea:	6850      	ldr	r0, [r2, #4]
+ 80003ec:	4320      	orrs	r0, r4
+ 80003ee:	6050      	str	r0, [r2, #4]
+ 80003f0:	68c8      	ldr	r0, [r1, #12]
+ 80003f2:	6894      	ldr	r4, [r2, #8]
+ 80003f4:	fa00 f503 	lsl.w	r5, r0, r3
+ 80003f8:	2003      	movs	r0, #3
+ 80003fa:	6909      	ldr	r1, [r1, #16]
+ 80003fc:	4098      	lsls	r0, r3
+ 80003fe:	4099      	lsls	r1, r3
+ 8000400:	ea24 0400 	bic.w	r4, r4, r0
+ 8000404:	6094      	str	r4, [r2, #8]
+ 8000406:	6894      	ldr	r4, [r2, #8]
+ 8000408:	432c      	orrs	r4, r5
+ 800040a:	6094      	str	r4, [r2, #8]
+ 800040c:	68d3      	ldr	r3, [r2, #12]
+ 800040e:	ea23 0300 	bic.w	r3, r3, r0
+ 8000412:	60d3      	str	r3, [r2, #12]
+ 8000414:	68d3      	ldr	r3, [r2, #12]
+ 8000416:	430b      	orrs	r3, r1
+ 8000418:	60d3      	str	r3, [r2, #12]
+ 800041a:	bdf8      	pop	{r3, r4, r5, r6, r7, pc}
+ 800041c:	6810      	ldr	r0, [r2, #0]
+ 800041e:	b2e4      	uxtb	r4, r4
+ 8000420:	4003      	ands	r3, r0
+ 8000422:	4610      	mov	r0, r2
+ 8000424:	f004 0603 	and.w	r6, r4, #3
+ 8000428:	6013      	str	r3, [r2, #0]
+ 800042a:	f7ff ff9d 	bl	8000368 <GPIO_BASEADDR_TO_CODE>
+ 800042e:	f004 03fc 	and.w	r3, r4, #252	@ 0xfc
+ 8000432:	00b6      	lsls	r6, r6, #2
+ 8000434:	f04f 0c0f 	mov.w	ip, #15
+ 8000438:	f103 43b0 	add.w	r3, r3, #1476395008	@ 0x58000000
+ 800043c:	2d04      	cmp	r5, #4
+ 800043e:	fa0c fc06 	lsl.w	ip, ip, r6
+ 8000442:	fa00 f006 	lsl.w	r0, r0, r6
+ 8000446:	f8d3 7408 	ldr.w	r7, [r3, #1032]	@ 0x408
+ 800044a:	ea27 070c 	bic.w	r7, r7, ip
+ 800044e:	f8c3 7408 	str.w	r7, [r3, #1032]	@ 0x408
+ 8000452:	f8d3 7408 	ldr.w	r7, [r3, #1032]	@ 0x408
+ 8000456:	ea40 0007 	orr.w	r0, r0, r7
+ 800045a:	f8c3 0408 	str.w	r0, [r3, #1032]	@ 0x408
+ 800045e:	f04f 0001 	mov.w	r0, #1
+ 8000462:	f04f 43b0 	mov.w	r3, #1476395008	@ 0x58000000
+ 8000466:	fa00 f004 	lsl.w	r0, r0, r4
+ 800046a:	d107      	bne.n	800047c <GPIO_Init+0xd0>
+ 800046c:	685c      	ldr	r4, [r3, #4]
+ 800046e:	4304      	orrs	r4, r0
+ 8000470:	605c      	str	r4, [r3, #4]
+ 8000472:	681c      	ldr	r4, [r3, #0]
+ 8000474:	ea24 0400 	bic.w	r4, r4, r0
+ 8000478:	601c      	str	r4, [r3, #0]
+ 800047a:	e008      	b.n	800048e <GPIO_Init+0xe2>
+ 800047c:	2d05      	cmp	r5, #5
+ 800047e:	d119      	bne.n	80004b4 <GPIO_Init+0x108>
+ 8000480:	681c      	ldr	r4, [r3, #0]
+ 8000482:	4304      	orrs	r4, r0
+ 8000484:	601c      	str	r4, [r3, #0]
+ 8000486:	685c      	ldr	r4, [r3, #4]
+ 8000488:	ea24 0400 	bic.w	r4, r4, r0
+ 800048c:	605c      	str	r4, [r3, #4]
+ 800048e:	f04f 43b0 	mov.w	r3, #1476395008	@ 0x58000000
+ 8000492:	f8c3 0080 	str.w	r0, [r3, #128]	@ 0x80
+ 8000496:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 800049a:	f8d3 0428 	ldr.w	r0, [r3, #1064]	@ 0x428
+ 800049e:	f040 00f0 	orr.w	r0, r0, #240	@ 0xf0
+ 80004a2:	f8c3 0428 	str.w	r0, [r3, #1064]	@ 0x428
+ 80004a6:	f8d3 0104 	ldr.w	r0, [r3, #260]	@ 0x104
+ 80004aa:	f440 7080 	orr.w	r0, r0, #256	@ 0x100
+ 80004ae:	f8c3 0104 	str.w	r0, [r3, #260]	@ 0x104
+ 80004b2:	e78f      	b.n	80003d4 <GPIO_Init+0x28>
+ 80004b4:	2d06      	cmp	r5, #6
+ 80004b6:	d1ea      	bne.n	800048e <GPIO_Init+0xe2>
+ 80004b8:	685c      	ldr	r4, [r3, #4]
+ 80004ba:	4304      	orrs	r4, r0
+ 80004bc:	605c      	str	r4, [r3, #4]
+ 80004be:	681c      	ldr	r4, [r3, #0]
+ 80004c0:	4304      	orrs	r4, r0
+ 80004c2:	e7d9      	b.n	8000478 <GPIO_Init+0xcc>
+
+080004c4 <GPIO_TEST>:
+ 80004c4:	b580      	push	{r7, lr}
+ 80004c6:	b098      	sub	sp, #96	@ 0x60
+ 80004c8:	4604      	mov	r4, r0
+ 80004ca:	a902      	add	r1, sp, #8
+ 80004cc:	f7ff ff36 	bl	800033c <GPIO_GetConfigByMode>
+ 80004d0:	4b57      	ldr	r3, [pc, #348]	@ (8000630 <GPIO_TEST+0x16c>)
+ 80004d2:	2805      	cmp	r0, #5
+ 80004d4:	f8d3 20e0 	ldr.w	r2, [r3, #224]	@ 0xe0
+ 80004d8:	f042 0202 	orr.w	r2, r2, #2
+ 80004dc:	f8c3 20e0 	str.w	r2, [r3, #224]	@ 0xe0
+ 80004e0:	f8d3 20e0 	ldr.w	r2, [r3, #224]	@ 0xe0
+ 80004e4:	f042 0210 	orr.w	r2, r2, #16
+ 80004e8:	f8c3 20e0 	str.w	r2, [r3, #224]	@ 0xe0
+ 80004ec:	f8d3 20e0 	ldr.w	r2, [r3, #224]	@ 0xe0
+ 80004f0:	f042 0204 	orr.w	r2, r2, #4
+ 80004f4:	f8c3 20e0 	str.w	r2, [r3, #224]	@ 0xe0
+ 80004f8:	f8d3 20f4 	ldr.w	r2, [r3, #244]	@ 0xf4
+ 80004fc:	f042 0202 	orr.w	r2, r2, #2
+ 8000500:	f8c3 20f4 	str.w	r2, [r3, #244]	@ 0xf4
+ 8000504:	d131      	bne.n	800056a <GPIO_TEST+0xa6>
+ 8000506:	2210      	movs	r2, #16
+ 8000508:	2100      	movs	r1, #0
+ 800050a:	a80d      	add	r0, sp, #52	@ 0x34
+ 800050c:	f000 fe35 	bl	800117a <memset>
+ 8000510:	4948      	ldr	r1, [pc, #288]	@ (8000634 <GPIO_TEST+0x170>)
+ 8000512:	230d      	movs	r3, #13
+ 8000514:	a80a      	add	r0, sp, #40	@ 0x28
+ 8000516:	940c      	str	r4, [sp, #48]	@ 0x30
+ 8000518:	e9cd 130a 	strd	r1, r3, [sp, #40]	@ 0x28
+ 800051c:	2302      	movs	r3, #2
+ 800051e:	930e      	str	r3, [sp, #56]	@ 0x38
+ 8000520:	f7ff ff44 	bl	80003ac <GPIO_Init>
+ 8000524:	2218      	movs	r2, #24
+ 8000526:	2100      	movs	r1, #0
+ 8000528:	a812      	add	r0, sp, #72	@ 0x48
+ 800052a:	f000 fe26 	bl	800117a <memset>
+ 800052e:	4b42      	ldr	r3, [pc, #264]	@ (8000638 <GPIO_TEST+0x174>)
+ 8000530:	a811      	add	r0, sp, #68	@ 0x44
+ 8000532:	9311      	str	r3, [sp, #68]	@ 0x44
+ 8000534:	2301      	movs	r3, #1
+ 8000536:	9313      	str	r3, [sp, #76]	@ 0x4c
+ 8000538:	f7ff ff38 	bl	80003ac <GPIO_Init>
+ 800053c:	f04f 43b0 	mov.w	r3, #1476395008	@ 0x58000000
+ 8000540:	f44f 5200 	mov.w	r2, #8192	@ 0x2000
+ 8000544:	f8c3 2088 	str.w	r2, [r3, #136]	@ 0x88
+ 8000548:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 800054c:	f8d3 2104 	ldr.w	r2, [r3, #260]	@ 0x104
+ 8000550:	f442 7280 	orr.w	r2, r2, #256	@ 0x100
+ 8000554:	f8c3 2104 	str.w	r2, [r3, #260]	@ 0x104
+ 8000558:	f8d3 2428 	ldr.w	r2, [r3, #1064]	@ 0x428
+ 800055c:	f042 02f0 	orr.w	r2, r2, #240	@ 0xf0
+ 8000560:	f8c3 2428 	str.w	r2, [r3, #1064]	@ 0x428
+ 8000564:	f000 fbd2 	bl	8000d0c <vTaskStartScheduler>
+ 8000568:	e7fe      	b.n	8000568 <GPIO_TEST+0xa4>
+ 800056a:	2804      	cmp	r0, #4
+ 800056c:	d123      	bne.n	80005b6 <GPIO_TEST+0xf2>
+ 800056e:	2100      	movs	r1, #0
+ 8000570:	2214      	movs	r2, #20
+ 8000572:	a80c      	add	r0, sp, #48	@ 0x30
+ 8000574:	2401      	movs	r4, #1
+ 8000576:	f000 fe00 	bl	800117a <memset>
+ 800057a:	4a2e      	ldr	r2, [pc, #184]	@ (8000634 <GPIO_TEST+0x170>)
+ 800057c:	230d      	movs	r3, #13
+ 800057e:	a80a      	add	r0, sp, #40	@ 0x28
+ 8000580:	e9cd 230a 	strd	r2, r3, [sp, #40]	@ 0x28
+ 8000584:	2302      	movs	r3, #2
+ 8000586:	930e      	str	r3, [sp, #56]	@ 0x38
+ 8000588:	f7ff ff10 	bl	80003ac <GPIO_Init>
+ 800058c:	2218      	movs	r2, #24
+ 800058e:	2100      	movs	r1, #0
+ 8000590:	a812      	add	r0, sp, #72	@ 0x48
+ 8000592:	f000 fdf2 	bl	800117a <memset>
+ 8000596:	4b28      	ldr	r3, [pc, #160]	@ (8000638 <GPIO_TEST+0x174>)
+ 8000598:	a811      	add	r0, sp, #68	@ 0x44
+ 800059a:	9413      	str	r4, [sp, #76]	@ 0x4c
+ 800059c:	9311      	str	r3, [sp, #68]	@ 0x44
+ 800059e:	f7ff ff05 	bl	80003ac <GPIO_Init>
+ 80005a2:	2300      	movs	r3, #0
+ 80005a4:	f44f 7200 	mov.w	r2, #512	@ 0x200
+ 80005a8:	4924      	ldr	r1, [pc, #144]	@ (800063c <GPIO_TEST+0x178>)
+ 80005aa:	4825      	ldr	r0, [pc, #148]	@ (8000640 <GPIO_TEST+0x17c>)
+ 80005ac:	e9cd 4300 	strd	r4, r3, [sp]
+ 80005b0:	f000 fad0 	bl	8000b54 <xTaskCreate>
+ 80005b4:	e7d6      	b.n	8000564 <GPIO_TEST+0xa0>
+ 80005b6:	2400      	movs	r4, #0
+ 80005b8:	2501      	movs	r5, #1
+ 80005ba:	f89d 7008 	ldrb.w	r7, [sp, #8]
+ 80005be:	a803      	add	r0, sp, #12
+ 80005c0:	f89d 6009 	ldrb.w	r6, [sp, #9]
+ 80005c4:	f8df 8070 	ldr.w	r8, [pc, #112]	@ 8000638 <GPIO_TEST+0x174>
+ 80005c8:	9505      	str	r5, [sp, #20]
+ 80005ca:	9708      	str	r7, [sp, #32]
+ 80005cc:	9607      	str	r6, [sp, #28]
+ 80005ce:	e9cd 8403 	strd	r8, r4, [sp, #12]
+ 80005d2:	f7ff feeb 	bl	80003ac <GPIO_Init>
+ 80005d6:	4b1b      	ldr	r3, [pc, #108]	@ (8000644 <GPIO_TEST+0x180>)
+ 80005d8:	a80a      	add	r0, sp, #40	@ 0x28
+ 80005da:	950c      	str	r5, [sp, #48]	@ 0x30
+ 80005dc:	e9cd 350a 	strd	r3, r5, [sp, #40]	@ 0x28
+ 80005e0:	e9cd 670e 	strd	r6, r7, [sp, #56]	@ 0x38
+ 80005e4:	f7ff fee2 	bl	80003ac <GPIO_Init>
+ 80005e8:	230e      	movs	r3, #14
+ 80005ea:	a811      	add	r0, sp, #68	@ 0x44
+ 80005ec:	f8cd 8044 	str.w	r8, [sp, #68]	@ 0x44
+ 80005f0:	e9cd 3512 	strd	r3, r5, [sp, #72]	@ 0x48
+ 80005f4:	e9cd 6715 	strd	r6, r7, [sp, #84]	@ 0x54
+ 80005f8:	f7ff fed8 	bl	80003ac <GPIO_Init>
+ 80005fc:	4623      	mov	r3, r4
+ 80005fe:	f44f 7200 	mov.w	r2, #512	@ 0x200
+ 8000602:	4911      	ldr	r1, [pc, #68]	@ (8000648 <GPIO_TEST+0x184>)
+ 8000604:	4811      	ldr	r0, [pc, #68]	@ (800064c <GPIO_TEST+0x188>)
+ 8000606:	e9cd 5400 	strd	r5, r4, [sp]
+ 800060a:	f000 faa3 	bl	8000b54 <xTaskCreate>
+ 800060e:	4623      	mov	r3, r4
+ 8000610:	f44f 7200 	mov.w	r2, #512	@ 0x200
+ 8000614:	490e      	ldr	r1, [pc, #56]	@ (8000650 <GPIO_TEST+0x18c>)
+ 8000616:	480f      	ldr	r0, [pc, #60]	@ (8000654 <GPIO_TEST+0x190>)
+ 8000618:	e9cd 5400 	strd	r5, r4, [sp]
+ 800061c:	f000 fa9a 	bl	8000b54 <xTaskCreate>
+ 8000620:	4623      	mov	r3, r4
+ 8000622:	f44f 7200 	mov.w	r2, #512	@ 0x200
+ 8000626:	490c      	ldr	r1, [pc, #48]	@ (8000658 <GPIO_TEST+0x194>)
+ 8000628:	480c      	ldr	r0, [pc, #48]	@ (800065c <GPIO_TEST+0x198>)
+ 800062a:	e9cd 5400 	strd	r5, r4, [sp]
+ 800062e:	e7bf      	b.n	80005b0 <GPIO_TEST+0xec>
+ 8000630:	58024400 	.word	0x58024400
+ 8000634:	58020800 	.word	0x58020800
+ 8000638:	58020400 	.word	0x58020400
+ 800063c:	080011ec 	.word	0x080011ec
+ 8000640:	08000311 	.word	0x08000311
+ 8000644:	58021000 	.word	0x58021000
+ 8000648:	080011f8 	.word	0x080011f8
+ 800064c:	080002ed 	.word	0x080002ed
+ 8000650:	080011fd 	.word	0x080011fd
+ 8000654:	080002f9 	.word	0x080002f9
+ 8000658:	08001202 	.word	0x08001202
+ 800065c:	08000305 	.word	0x08000305
+
+08000660 <pvPortMalloc>:
+ 8000660:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000662:	1e43      	subs	r3, r0, #1
+ 8000664:	330a      	adds	r3, #10
+ 8000666:	d863      	bhi.n	8000730 <pvPortMalloc+0xd0>
+ 8000668:	f010 0307 	ands.w	r3, r0, #7
+ 800066c:	f100 0408 	add.w	r4, r0, #8
+ 8000670:	d005      	beq.n	800067e <pvPortMalloc+0x1e>
+ 8000672:	f1a3 0209 	sub.w	r2, r3, #9
+ 8000676:	42a2      	cmp	r2, r4
+ 8000678:	d35a      	bcc.n	8000730 <pvPortMalloc+0xd0>
+ 800067a:	3010      	adds	r0, #16
+ 800067c:	1ac4      	subs	r4, r0, r3
+ 800067e:	4d30      	ldr	r5, [pc, #192]	@ (8000740 <pvPortMalloc+0xe0>)
+ 8000680:	f000 fb84 	bl	8000d8c <vTaskSuspendAll>
+ 8000684:	682b      	ldr	r3, [r5, #0]
+ 8000686:	b9f3      	cbnz	r3, 80006c6 <pvPortMalloc+0x66>
+ 8000688:	4a2e      	ldr	r2, [pc, #184]	@ (8000744 <pvPortMalloc+0xe4>)
+ 800068a:	482f      	ldr	r0, [pc, #188]	@ (8000748 <pvPortMalloc+0xe8>)
+ 800068c:	0753      	lsls	r3, r2, #29
+ 800068e:	bf1b      	ittet	ne
+ 8000690:	1dd1      	addne	r1, r2, #7
+ 8000692:	f502 42a0 	addne.w	r2, r2, #20480	@ 0x5000
+ 8000696:	f44f 43a0 	moveq.w	r3, #20480	@ 0x5000
+ 800069a:	f021 0107 	bicne.w	r1, r1, #7
+ 800069e:	bf1c      	itt	ne
+ 80006a0:	1a53      	subne	r3, r2, r1
+ 80006a2:	460a      	movne	r2, r1
+ 80006a4:	2100      	movs	r1, #0
+ 80006a6:	4413      	add	r3, r2
+ 80006a8:	6002      	str	r2, [r0, #0]
+ 80006aa:	6041      	str	r1, [r0, #4]
+ 80006ac:	3b08      	subs	r3, #8
+ 80006ae:	f023 0307 	bic.w	r3, r3, #7
+ 80006b2:	e9c3 1100 	strd	r1, r1, [r3]
+ 80006b6:	1a99      	subs	r1, r3, r2
+ 80006b8:	602b      	str	r3, [r5, #0]
+ 80006ba:	e9c2 3100 	strd	r3, r1, [r2]
+ 80006be:	4b23      	ldr	r3, [pc, #140]	@ (800074c <pvPortMalloc+0xec>)
+ 80006c0:	6019      	str	r1, [r3, #0]
+ 80006c2:	4b23      	ldr	r3, [pc, #140]	@ (8000750 <pvPortMalloc+0xf0>)
+ 80006c4:	6019      	str	r1, [r3, #0]
+ 80006c6:	2c00      	cmp	r4, #0
+ 80006c8:	dd37      	ble.n	800073a <pvPortMalloc+0xda>
+ 80006ca:	4e21      	ldr	r6, [pc, #132]	@ (8000750 <pvPortMalloc+0xf0>)
+ 80006cc:	6831      	ldr	r1, [r6, #0]
+ 80006ce:	42a1      	cmp	r1, r4
+ 80006d0:	d333      	bcc.n	800073a <pvPortMalloc+0xda>
+ 80006d2:	4a1d      	ldr	r2, [pc, #116]	@ (8000748 <pvPortMalloc+0xe8>)
+ 80006d4:	6813      	ldr	r3, [r2, #0]
+ 80006d6:	6858      	ldr	r0, [r3, #4]
+ 80006d8:	42a0      	cmp	r0, r4
+ 80006da:	d201      	bcs.n	80006e0 <pvPortMalloc+0x80>
+ 80006dc:	681f      	ldr	r7, [r3, #0]
+ 80006de:	bb4f      	cbnz	r7, 8000734 <pvPortMalloc+0xd4>
+ 80006e0:	682d      	ldr	r5, [r5, #0]
+ 80006e2:	429d      	cmp	r5, r3
+ 80006e4:	d029      	beq.n	800073a <pvPortMalloc+0xda>
+ 80006e6:	1b00      	subs	r0, r0, r4
+ 80006e8:	6815      	ldr	r5, [r2, #0]
+ 80006ea:	f8d3 c000 	ldr.w	ip, [r3]
+ 80006ee:	2810      	cmp	r0, #16
+ 80006f0:	f105 0508 	add.w	r5, r5, #8
+ 80006f4:	f8c2 c000 	str.w	ip, [r2]
+ 80006f8:	d905      	bls.n	8000706 <pvPortMalloc+0xa6>
+ 80006fa:	191f      	adds	r7, r3, r4
+ 80006fc:	6078      	str	r0, [r7, #4]
+ 80006fe:	605c      	str	r4, [r3, #4]
+ 8000700:	f843 c004 	str.w	ip, [r3, r4]
+ 8000704:	6017      	str	r7, [r2, #0]
+ 8000706:	6858      	ldr	r0, [r3, #4]
+ 8000708:	1a0a      	subs	r2, r1, r0
+ 800070a:	4910      	ldr	r1, [pc, #64]	@ (800074c <pvPortMalloc+0xec>)
+ 800070c:	f040 4000 	orr.w	r0, r0, #2147483648	@ 0x80000000
+ 8000710:	680c      	ldr	r4, [r1, #0]
+ 8000712:	6032      	str	r2, [r6, #0]
+ 8000714:	42a2      	cmp	r2, r4
+ 8000716:	6058      	str	r0, [r3, #4]
+ 8000718:	bf38      	it	cc
+ 800071a:	600a      	strcc	r2, [r1, #0]
+ 800071c:	2200      	movs	r2, #0
+ 800071e:	601a      	str	r2, [r3, #0]
+ 8000720:	4a0c      	ldr	r2, [pc, #48]	@ (8000754 <pvPortMalloc+0xf4>)
+ 8000722:	6813      	ldr	r3, [r2, #0]
+ 8000724:	3301      	adds	r3, #1
+ 8000726:	6013      	str	r3, [r2, #0]
+ 8000728:	f000 fbee 	bl	8000f08 <xTaskResumeAll>
+ 800072c:	4628      	mov	r0, r5
+ 800072e:	bdf8      	pop	{r3, r4, r5, r6, r7, pc}
+ 8000730:	2400      	movs	r4, #0
+ 8000732:	e7a4      	b.n	800067e <pvPortMalloc+0x1e>
+ 8000734:	461a      	mov	r2, r3
+ 8000736:	463b      	mov	r3, r7
+ 8000738:	e7cd      	b.n	80006d6 <pvPortMalloc+0x76>
+ 800073a:	2500      	movs	r5, #0
+ 800073c:	e7f4      	b.n	8000728 <pvPortMalloc+0xc8>
+ 800073e:	bf00      	nop
+ 8000740:	24000030 	.word	0x24000030
+ 8000744:	2400003c 	.word	0x2400003c
+ 8000748:	24000034 	.word	0x24000034
+ 800074c:	24000028 	.word	0x24000028
+ 8000750:	2400002c 	.word	0x2400002c
+ 8000754:	24000024 	.word	0x24000024
+
+08000758 <vPortFree>:
+ 8000758:	b538      	push	{r3, r4, r5, lr}
+ 800075a:	4605      	mov	r5, r0
+ 800075c:	2800      	cmp	r0, #0
+ 800075e:	d03b      	beq.n	80007d8 <vPortFree+0x80>
+ 8000760:	f850 3c04 	ldr.w	r3, [r0, #-4]
+ 8000764:	2b00      	cmp	r3, #0
+ 8000766:	da37      	bge.n	80007d8 <vPortFree+0x80>
+ 8000768:	f850 2c08 	ldr.w	r2, [r0, #-8]
+ 800076c:	2a00      	cmp	r2, #0
+ 800076e:	d133      	bne.n	80007d8 <vPortFree+0x80>
+ 8000770:	f023 4300 	bic.w	r3, r3, #2147483648	@ 0x80000000
+ 8000774:	f1a0 0408 	sub.w	r4, r0, #8
+ 8000778:	f840 3c04 	str.w	r3, [r0, #-4]
+ 800077c:	f000 fb06 	bl	8000d8c <vTaskSuspendAll>
+ 8000780:	4a16      	ldr	r2, [pc, #88]	@ (80007dc <vPortFree+0x84>)
+ 8000782:	f855 1c04 	ldr.w	r1, [r5, #-4]
+ 8000786:	6813      	ldr	r3, [r2, #0]
+ 8000788:	440b      	add	r3, r1
+ 800078a:	6013      	str	r3, [r2, #0]
+ 800078c:	4b14      	ldr	r3, [pc, #80]	@ (80007e0 <vPortFree+0x88>)
+ 800078e:	461a      	mov	r2, r3
+ 8000790:	681b      	ldr	r3, [r3, #0]
+ 8000792:	429c      	cmp	r4, r3
+ 8000794:	d8fb      	bhi.n	800078e <vPortFree+0x36>
+ 8000796:	6850      	ldr	r0, [r2, #4]
+ 8000798:	1815      	adds	r5, r2, r0
+ 800079a:	42ac      	cmp	r4, r5
+ 800079c:	bf02      	ittt	eq
+ 800079e:	1809      	addeq	r1, r1, r0
+ 80007a0:	4614      	moveq	r4, r2
+ 80007a2:	6051      	streq	r1, [r2, #4]
+ 80007a4:	6860      	ldr	r0, [r4, #4]
+ 80007a6:	1821      	adds	r1, r4, r0
+ 80007a8:	428b      	cmp	r3, r1
+ 80007aa:	d113      	bne.n	80007d4 <vPortFree+0x7c>
+ 80007ac:	490d      	ldr	r1, [pc, #52]	@ (80007e4 <vPortFree+0x8c>)
+ 80007ae:	6809      	ldr	r1, [r1, #0]
+ 80007b0:	428b      	cmp	r3, r1
+ 80007b2:	d003      	beq.n	80007bc <vPortFree+0x64>
+ 80007b4:	6859      	ldr	r1, [r3, #4]
+ 80007b6:	4401      	add	r1, r0
+ 80007b8:	6061      	str	r1, [r4, #4]
+ 80007ba:	6819      	ldr	r1, [r3, #0]
+ 80007bc:	42a2      	cmp	r2, r4
+ 80007be:	6021      	str	r1, [r4, #0]
+ 80007c0:	bf18      	it	ne
+ 80007c2:	6014      	strne	r4, [r2, #0]
+ 80007c4:	4a08      	ldr	r2, [pc, #32]	@ (80007e8 <vPortFree+0x90>)
+ 80007c6:	6813      	ldr	r3, [r2, #0]
+ 80007c8:	3301      	adds	r3, #1
+ 80007ca:	6013      	str	r3, [r2, #0]
+ 80007cc:	e8bd 4038 	ldmia.w	sp!, {r3, r4, r5, lr}
+ 80007d0:	f000 bb9a 	b.w	8000f08 <xTaskResumeAll>
+ 80007d4:	4619      	mov	r1, r3
+ 80007d6:	e7f1      	b.n	80007bc <vPortFree+0x64>
+ 80007d8:	bd38      	pop	{r3, r4, r5, pc}
+ 80007da:	bf00      	nop
+ 80007dc:	2400002c 	.word	0x2400002c
+ 80007e0:	24000034 	.word	0x24000034
+ 80007e4:	24000030 	.word	0x24000030
+ 80007e8:	24000020 	.word	0x24000020
+
+080007ec <vListInitialise>:
+ 80007ec:	f100 0308 	add.w	r3, r0, #8
+ 80007f0:	f04f 32ff 	mov.w	r2, #4294967295	@ 0xffffffff
+ 80007f4:	6043      	str	r3, [r0, #4]
+ 80007f6:	6103      	str	r3, [r0, #16]
+ 80007f8:	e9c0 2302 	strd	r2, r3, [r0, #8]
+ 80007fc:	2300      	movs	r3, #0
+ 80007fe:	6003      	str	r3, [r0, #0]
+ 8000800:	4770      	bx	lr
+
+08000802 <vListInitialiseItem>:
+ 8000802:	2300      	movs	r3, #0
+ 8000804:	6103      	str	r3, [r0, #16]
+ 8000806:	4770      	bx	lr
+
+08000808 <vListInsert>:
+ 8000808:	b530      	push	{r4, r5, lr}
+ 800080a:	680c      	ldr	r4, [r1, #0]
+ 800080c:	1c63      	adds	r3, r4, #1
+ 800080e:	d10a      	bne.n	8000826 <vListInsert+0x1e>
+ 8000810:	6903      	ldr	r3, [r0, #16]
+ 8000812:	685a      	ldr	r2, [r3, #4]
+ 8000814:	604a      	str	r2, [r1, #4]
+ 8000816:	6091      	str	r1, [r2, #8]
+ 8000818:	608b      	str	r3, [r1, #8]
+ 800081a:	6059      	str	r1, [r3, #4]
+ 800081c:	6803      	ldr	r3, [r0, #0]
+ 800081e:	6108      	str	r0, [r1, #16]
+ 8000820:	3301      	adds	r3, #1
+ 8000822:	6003      	str	r3, [r0, #0]
+ 8000824:	bd30      	pop	{r4, r5, pc}
+ 8000826:	f100 0208 	add.w	r2, r0, #8
+ 800082a:	4613      	mov	r3, r2
+ 800082c:	6852      	ldr	r2, [r2, #4]
+ 800082e:	6815      	ldr	r5, [r2, #0]
+ 8000830:	42a5      	cmp	r5, r4
+ 8000832:	d9fa      	bls.n	800082a <vListInsert+0x22>
+ 8000834:	e7ed      	b.n	8000812 <vListInsert+0xa>
+
+08000836 <uxListRemove>:
+ 8000836:	6903      	ldr	r3, [r0, #16]
+ 8000838:	e9d0 1201 	ldrd	r1, r2, [r0, #4]
+ 800083c:	608a      	str	r2, [r1, #8]
+ 800083e:	6051      	str	r1, [r2, #4]
+ 8000840:	6859      	ldr	r1, [r3, #4]
+ 8000842:	4281      	cmp	r1, r0
+ 8000844:	bf08      	it	eq
+ 8000846:	605a      	streq	r2, [r3, #4]
+ 8000848:	2200      	movs	r2, #0
+ 800084a:	6102      	str	r2, [r0, #16]
+ 800084c:	6818      	ldr	r0, [r3, #0]
+ 800084e:	3801      	subs	r0, #1
+ 8000850:	6018      	str	r0, [r3, #0]
+ 8000852:	4770      	bx	lr
+
+08000854 <prvTaskExitError>:
+ 8000854:	b082      	sub	sp, #8
+ 8000856:	2300      	movs	r3, #0
+ 8000858:	9301      	str	r3, [sp, #4]
+ 800085a:	f04f 0350 	mov.w	r3, #80	@ 0x50
+ 800085e:	b672      	cpsid	i
+ 8000860:	f383 8811 	msr	BASEPRI, r3
+ 8000864:	f3bf 8f6f 	isb	sy
+ 8000868:	f3bf 8f4f 	dsb	sy
+ 800086c:	b662      	cpsie	i
+ 800086e:	9b01      	ldr	r3, [sp, #4]
+ 8000870:	2b00      	cmp	r3, #0
+ 8000872:	d0fc      	beq.n	800086e <prvTaskExitError+0x1a>
+ 8000874:	b002      	add	sp, #8
+ 8000876:	4770      	bx	lr
+
+08000878 <prvPortStartFirstTask>:
+ 8000878:	4808      	ldr	r0, [pc, #32]	@ (800089c <prvPortStartFirstTask+0x24>)
+ 800087a:	6800      	ldr	r0, [r0, #0]
+ 800087c:	6800      	ldr	r0, [r0, #0]
+ 800087e:	f380 8808 	msr	MSP, r0
+ 8000882:	f04f 0000 	mov.w	r0, #0
+ 8000886:	f380 8814 	msr	CONTROL, r0
+ 800088a:	b662      	cpsie	i
+ 800088c:	b661      	cpsie	f
+ 800088e:	f3bf 8f4f 	dsb	sy
+ 8000892:	f3bf 8f6f 	isb	sy
+ 8000896:	df00      	svc	0
+ 8000898:	bf00      	nop
+ 800089a:	0000      	.short	0x0000
+ 800089c:	e000ed08 	.word	0xe000ed08
+
+080008a0 <vPortEnableVFP>:
+ 80008a0:	f8df 000c 	ldr.w	r0, [pc, #12]	@ 80008b0 <vPortEnableVFP+0x10>
+ 80008a4:	6801      	ldr	r1, [r0, #0]
+ 80008a6:	f441 0170 	orr.w	r1, r1, #15728640	@ 0xf00000
+ 80008aa:	6001      	str	r1, [r0, #0]
+ 80008ac:	4770      	bx	lr
+ 80008ae:	0000      	.short	0x0000
+ 80008b0:	e000ed88 	.word	0xe000ed88
+
+080008b4 <pxPortInitialiseStack>:
+ 80008b4:	f04f 7380 	mov.w	r3, #16777216	@ 0x1000000
+ 80008b8:	f021 0101 	bic.w	r1, r1, #1
+ 80008bc:	f840 2c20 	str.w	r2, [r0, #-32]
+ 80008c0:	3844      	subs	r0, #68	@ 0x44
+ 80008c2:	6403      	str	r3, [r0, #64]	@ 0x40
+ 80008c4:	4b03      	ldr	r3, [pc, #12]	@ (80008d4 <pxPortInitialiseStack+0x20>)
+ 80008c6:	63c1      	str	r1, [r0, #60]	@ 0x3c
+ 80008c8:	6383      	str	r3, [r0, #56]	@ 0x38
+ 80008ca:	f06f 0302 	mvn.w	r3, #2
+ 80008ce:	6203      	str	r3, [r0, #32]
+ 80008d0:	4770      	bx	lr
+ 80008d2:	bf00      	nop
+ 80008d4:	08000855 	.word	0x08000855
+
+080008d8 <SVC_Handler>:
+ 80008d8:	4b06      	ldr	r3, [pc, #24]	@ (80008f4 <SVC_Handler+0x1c>)
+ 80008da:	6819      	ldr	r1, [r3, #0]
+ 80008dc:	6808      	ldr	r0, [r1, #0]
+ 80008de:	e8b0 4ff0 	ldmia.w	r0!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 80008e2:	f380 8809 	msr	PSP, r0
+ 80008e6:	f3bf 8f6f 	isb	sy
+ 80008ea:	f04f 0000 	mov.w	r0, #0
+ 80008ee:	f380 8811 	msr	BASEPRI, r0
+ 80008f2:	4770      	bx	lr
+ 80008f4:	2400513c 	.word	0x2400513c
+
+080008f8 <vPortEnterCritical>:
+ 80008f8:	f04f 0350 	mov.w	r3, #80	@ 0x50
+ 80008fc:	b672      	cpsid	i
+ 80008fe:	f383 8811 	msr	BASEPRI, r3
+ 8000902:	f3bf 8f6f 	isb	sy
+ 8000906:	f3bf 8f4f 	dsb	sy
+ 800090a:	b662      	cpsie	i
+ 800090c:	4a02      	ldr	r2, [pc, #8]	@ (8000918 <vPortEnterCritical+0x20>)
+ 800090e:	6813      	ldr	r3, [r2, #0]
+ 8000910:	3301      	adds	r3, #1
+ 8000912:	6013      	str	r3, [r2, #0]
+ 8000914:	4770      	bx	lr
+ 8000916:	bf00      	nop
+ 8000918:	24000000 	.word	0x24000000
+
+0800091c <vPortExitCritical>:
+ 800091c:	4a03      	ldr	r2, [pc, #12]	@ (800092c <vPortExitCritical+0x10>)
+ 800091e:	6813      	ldr	r3, [r2, #0]
+ 8000920:	3b01      	subs	r3, #1
+ 8000922:	6013      	str	r3, [r2, #0]
+ 8000924:	b90b      	cbnz	r3, 800092a <vPortExitCritical+0xe>
+ 8000926:	f383 8811 	msr	BASEPRI, r3
+ 800092a:	4770      	bx	lr
+ 800092c:	24000000 	.word	0x24000000
+
+08000930 <PendSV_Handler>:
+ 8000930:	f3ef 8009 	mrs	r0, PSP
+ 8000934:	f3bf 8f6f 	isb	sy
+ 8000938:	4b15      	ldr	r3, [pc, #84]	@ (8000990 <PendSV_Handler+0x60>)
+ 800093a:	681a      	ldr	r2, [r3, #0]
+ 800093c:	f01e 0f10 	tst.w	lr, #16
+ 8000940:	bf08      	it	eq
+ 8000942:	ed20 8a10 	vstmdbeq	r0!, {s16-s31}
+ 8000946:	e920 4ff0 	stmdb	r0!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 800094a:	6010      	str	r0, [r2, #0]
+ 800094c:	e92d 0009 	stmdb	sp!, {r0, r3}
+ 8000950:	f04f 0050 	mov.w	r0, #80	@ 0x50
+ 8000954:	b672      	cpsid	i
+ 8000956:	f380 8811 	msr	BASEPRI, r0
+ 800095a:	f3bf 8f4f 	dsb	sy
+ 800095e:	f3bf 8f6f 	isb	sy
+ 8000962:	b662      	cpsie	i
+ 8000964:	f000 fb8c 	bl	8001080 <vTaskSwitchContext>
+ 8000968:	f04f 0000 	mov.w	r0, #0
+ 800096c:	f380 8811 	msr	BASEPRI, r0
+ 8000970:	bc09      	pop	{r0, r3}
+ 8000972:	6819      	ldr	r1, [r3, #0]
+ 8000974:	6808      	ldr	r0, [r1, #0]
+ 8000976:	e8b0 4ff0 	ldmia.w	r0!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 800097a:	f01e 0f10 	tst.w	lr, #16
+ 800097e:	bf08      	it	eq
+ 8000980:	ecb0 8a10 	vldmiaeq	r0!, {s16-s31}
+ 8000984:	f380 8809 	msr	PSP, r0
+ 8000988:	f3bf 8f6f 	isb	sy
+ 800098c:	4770      	bx	lr
+ 800098e:	0000      	.short	0x0000
+ 8000990:	2400513c 	.word	0x2400513c
+
+08000994 <SysTick_Handler>:
+ 8000994:	b508      	push	{r3, lr}
+ 8000996:	f04f 0350 	mov.w	r3, #80	@ 0x50
+ 800099a:	b672      	cpsid	i
+ 800099c:	f383 8811 	msr	BASEPRI, r3
+ 80009a0:	f3bf 8f6f 	isb	sy
+ 80009a4:	f3bf 8f4f 	dsb	sy
+ 80009a8:	b662      	cpsie	i
+ 80009aa:	f000 f9f7 	bl	8000d9c <xTaskIncrementTick>
+ 80009ae:	b128      	cbz	r0, 80009bc <SysTick_Handler+0x28>
+ 80009b0:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 80009b4:	f04f 5280 	mov.w	r2, #268435456	@ 0x10000000
+ 80009b8:	f8c3 2d04 	str.w	r2, [r3, #3332]	@ 0xd04
+ 80009bc:	2300      	movs	r3, #0
+ 80009be:	f383 8811 	msr	BASEPRI, r3
+ 80009c2:	bd08      	pop	{r3, pc}
+
+080009c4 <vPortSetupTimerInterrupt>:
+ 80009c4:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 80009c8:	2200      	movs	r2, #0
+ 80009ca:	611a      	str	r2, [r3, #16]
+ 80009cc:	619a      	str	r2, [r3, #24]
+ 80009ce:	f643 627f 	movw	r2, #15999	@ 0x3e7f
+ 80009d2:	615a      	str	r2, [r3, #20]
+ 80009d4:	2207      	movs	r2, #7
+ 80009d6:	611a      	str	r2, [r3, #16]
+ 80009d8:	4770      	bx	lr
+	...
+
+080009dc <xPortStartScheduler>:
+ 80009dc:	b538      	push	{r3, r4, r5, lr}
+ 80009de:	f04f 24e0 	mov.w	r4, #3758153728	@ 0xe000e000
+ 80009e2:	2500      	movs	r5, #0
+ 80009e4:	f8d4 3d20 	ldr.w	r3, [r4, #3360]	@ 0xd20
+ 80009e8:	f443 037f 	orr.w	r3, r3, #16711680	@ 0xff0000
+ 80009ec:	f8c4 3d20 	str.w	r3, [r4, #3360]	@ 0xd20
+ 80009f0:	f8d4 3d20 	ldr.w	r3, [r4, #3360]	@ 0xd20
+ 80009f4:	f043 437f 	orr.w	r3, r3, #4278190080	@ 0xff000000
+ 80009f8:	f8c4 3d20 	str.w	r3, [r4, #3360]	@ 0xd20
+ 80009fc:	f8c4 5d1c 	str.w	r5, [r4, #3356]	@ 0xd1c
+ 8000a00:	f7ff ffe0 	bl	80009c4 <vPortSetupTimerInterrupt>
+ 8000a04:	4b08      	ldr	r3, [pc, #32]	@ (8000a28 <xPortStartScheduler+0x4c>)
+ 8000a06:	601d      	str	r5, [r3, #0]
+ 8000a08:	f7ff ff4a 	bl	80008a0 <vPortEnableVFP>
+ 8000a0c:	f8d4 3f34 	ldr.w	r3, [r4, #3892]	@ 0xf34
+ 8000a10:	f043 4340 	orr.w	r3, r3, #3221225472	@ 0xc0000000
+ 8000a14:	f8c4 3f34 	str.w	r3, [r4, #3892]	@ 0xf34
+ 8000a18:	f7ff ff2e 	bl	8000878 <prvPortStartFirstTask>
+ 8000a1c:	f000 fb30 	bl	8001080 <vTaskSwitchContext>
+ 8000a20:	4628      	mov	r0, r5
+ 8000a22:	f7ff ff17 	bl	8000854 <prvTaskExitError>
+ 8000a26:	bd38      	pop	{r3, r4, r5, pc}
+ 8000a28:	24000000 	.word	0x24000000
+
+08000a2c <prvAddCurrentTaskToDelayedList>:
+ 8000a2c:	e92d 43f8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, lr}
+ 8000a30:	4b1d      	ldr	r3, [pc, #116]	@ (8000aa8 <prvAddCurrentTaskToDelayedList+0x7c>)
+ 8000a32:	4606      	mov	r6, r0
+ 8000a34:	4c1d      	ldr	r4, [pc, #116]	@ (8000aac <prvAddCurrentTaskToDelayedList+0x80>)
+ 8000a36:	460f      	mov	r7, r1
+ 8000a38:	681d      	ldr	r5, [r3, #0]
+ 8000a3a:	4b1d      	ldr	r3, [pc, #116]	@ (8000ab0 <prvAddCurrentTaskToDelayedList+0x84>)
+ 8000a3c:	f8d3 8000 	ldr.w	r8, [r3]
+ 8000a40:	4b1c      	ldr	r3, [pc, #112]	@ (8000ab4 <prvAddCurrentTaskToDelayedList+0x88>)
+ 8000a42:	f8d3 9000 	ldr.w	r9, [r3]
+ 8000a46:	6820      	ldr	r0, [r4, #0]
+ 8000a48:	3004      	adds	r0, #4
+ 8000a4a:	f7ff fef4 	bl	8000836 <uxListRemove>
+ 8000a4e:	1c73      	adds	r3, r6, #1
+ 8000a50:	d114      	bne.n	8000a7c <prvAddCurrentTaskToDelayedList+0x50>
+ 8000a52:	b19f      	cbz	r7, 8000a7c <prvAddCurrentTaskToDelayedList+0x50>
+ 8000a54:	4b18      	ldr	r3, [pc, #96]	@ (8000ab8 <prvAddCurrentTaskToDelayedList+0x8c>)
+ 8000a56:	6821      	ldr	r1, [r4, #0]
+ 8000a58:	685a      	ldr	r2, [r3, #4]
+ 8000a5a:	608a      	str	r2, [r1, #8]
+ 8000a5c:	6890      	ldr	r0, [r2, #8]
+ 8000a5e:	6821      	ldr	r1, [r4, #0]
+ 8000a60:	60c8      	str	r0, [r1, #12]
+ 8000a62:	6821      	ldr	r1, [r4, #0]
+ 8000a64:	3104      	adds	r1, #4
+ 8000a66:	6041      	str	r1, [r0, #4]
+ 8000a68:	6821      	ldr	r1, [r4, #0]
+ 8000a6a:	3104      	adds	r1, #4
+ 8000a6c:	6091      	str	r1, [r2, #8]
+ 8000a6e:	6822      	ldr	r2, [r4, #0]
+ 8000a70:	6153      	str	r3, [r2, #20]
+ 8000a72:	681a      	ldr	r2, [r3, #0]
+ 8000a74:	3201      	adds	r2, #1
+ 8000a76:	601a      	str	r2, [r3, #0]
+ 8000a78:	e8bd 83f8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, pc}
+ 8000a7c:	6823      	ldr	r3, [r4, #0]
+ 8000a7e:	19ad      	adds	r5, r5, r6
+ 8000a80:	6821      	ldr	r1, [r4, #0]
+ 8000a82:	605d      	str	r5, [r3, #4]
+ 8000a84:	f101 0104 	add.w	r1, r1, #4
+ 8000a88:	d304      	bcc.n	8000a94 <prvAddCurrentTaskToDelayedList+0x68>
+ 8000a8a:	4648      	mov	r0, r9
+ 8000a8c:	e8bd 43f8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, lr}
+ 8000a90:	f7ff beba 	b.w	8000808 <vListInsert>
+ 8000a94:	4640      	mov	r0, r8
+ 8000a96:	f7ff feb7 	bl	8000808 <vListInsert>
+ 8000a9a:	4b08      	ldr	r3, [pc, #32]	@ (8000abc <prvAddCurrentTaskToDelayedList+0x90>)
+ 8000a9c:	681a      	ldr	r2, [r3, #0]
+ 8000a9e:	42aa      	cmp	r2, r5
+ 8000aa0:	d9ea      	bls.n	8000a78 <prvAddCurrentTaskToDelayedList+0x4c>
+ 8000aa2:	601d      	str	r5, [r3, #0]
+ 8000aa4:	e7e8      	b.n	8000a78 <prvAddCurrentTaskToDelayedList+0x4c>
+ 8000aa6:	bf00      	nop
+ 8000aa8:	24005060 	.word	0x24005060
+ 8000aac:	2400513c 	.word	0x2400513c
+ 8000ab0:	240050ac 	.word	0x240050ac
+ 8000ab4:	240050a8 	.word	0x240050a8
+ 8000ab8:	24005068 	.word	0x24005068
+ 8000abc:	24005044 	.word	0x24005044
+
+08000ac0 <prvResetNextTaskUnblockTime>:
+ 8000ac0:	4a06      	ldr	r2, [pc, #24]	@ (8000adc <prvResetNextTaskUnblockTime+0x1c>)
+ 8000ac2:	6813      	ldr	r3, [r2, #0]
+ 8000ac4:	6819      	ldr	r1, [r3, #0]
+ 8000ac6:	4b06      	ldr	r3, [pc, #24]	@ (8000ae0 <prvResetNextTaskUnblockTime+0x20>)
+ 8000ac8:	b919      	cbnz	r1, 8000ad2 <prvResetNextTaskUnblockTime+0x12>
+ 8000aca:	f04f 32ff 	mov.w	r2, #4294967295	@ 0xffffffff
+ 8000ace:	601a      	str	r2, [r3, #0]
+ 8000ad0:	4770      	bx	lr
+ 8000ad2:	6812      	ldr	r2, [r2, #0]
+ 8000ad4:	68d2      	ldr	r2, [r2, #12]
+ 8000ad6:	6812      	ldr	r2, [r2, #0]
+ 8000ad8:	e7f9      	b.n	8000ace <prvResetNextTaskUnblockTime+0xe>
+ 8000ada:	bf00      	nop
+ 8000adc:	240050ac 	.word	0x240050ac
+ 8000ae0:	24005044 	.word	0x24005044
+
+08000ae4 <prvCheckTasksWaitingTermination>:
+ 8000ae4:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000ae6:	4c0e      	ldr	r4, [pc, #56]	@ (8000b20 <prvCheckTasksWaitingTermination+0x3c>)
+ 8000ae8:	4f0e      	ldr	r7, [pc, #56]	@ (8000b24 <prvCheckTasksWaitingTermination+0x40>)
+ 8000aea:	4e0f      	ldr	r6, [pc, #60]	@ (8000b28 <prvCheckTasksWaitingTermination+0x44>)
+ 8000aec:	6823      	ldr	r3, [r4, #0]
+ 8000aee:	b903      	cbnz	r3, 8000af2 <prvCheckTasksWaitingTermination+0xe>
+ 8000af0:	bdf8      	pop	{r3, r4, r5, r6, r7, pc}
+ 8000af2:	f7ff ff01 	bl	80008f8 <vPortEnterCritical>
+ 8000af6:	68fb      	ldr	r3, [r7, #12]
+ 8000af8:	68dd      	ldr	r5, [r3, #12]
+ 8000afa:	1d28      	adds	r0, r5, #4
+ 8000afc:	f7ff fe9b 	bl	8000836 <uxListRemove>
+ 8000b00:	6833      	ldr	r3, [r6, #0]
+ 8000b02:	3b01      	subs	r3, #1
+ 8000b04:	6033      	str	r3, [r6, #0]
+ 8000b06:	6823      	ldr	r3, [r4, #0]
+ 8000b08:	3b01      	subs	r3, #1
+ 8000b0a:	6023      	str	r3, [r4, #0]
+ 8000b0c:	f7ff ff06 	bl	800091c <vPortExitCritical>
+ 8000b10:	6b28      	ldr	r0, [r5, #48]	@ 0x30
+ 8000b12:	f7ff fe21 	bl	8000758 <vPortFree>
+ 8000b16:	4628      	mov	r0, r5
+ 8000b18:	f7ff fe1e 	bl	8000758 <vPortFree>
+ 8000b1c:	e7e6      	b.n	8000aec <prvCheckTasksWaitingTermination+0x8>
+ 8000b1e:	bf00      	nop
+ 8000b20:	2400507c 	.word	0x2400507c
+ 8000b24:	24005080 	.word	0x24005080
+ 8000b28:	24005064 	.word	0x24005064
+
+08000b2c <prvIdleTask>:
+ 8000b2c:	4e08      	ldr	r6, [pc, #32]	@ (8000b50 <prvIdleTask+0x24>)
+ 8000b2e:	f04f 24e0 	mov.w	r4, #3758153728	@ 0xe000e000
+ 8000b32:	f04f 5580 	mov.w	r5, #268435456	@ 0x10000000
+ 8000b36:	b508      	push	{r3, lr}
+ 8000b38:	f7ff ffd4 	bl	8000ae4 <prvCheckTasksWaitingTermination>
+ 8000b3c:	6833      	ldr	r3, [r6, #0]
+ 8000b3e:	2b01      	cmp	r3, #1
+ 8000b40:	d9fa      	bls.n	8000b38 <prvIdleTask+0xc>
+ 8000b42:	f8c4 5d04 	str.w	r5, [r4, #3332]	@ 0xd04
+ 8000b46:	f3bf 8f4f 	dsb	sy
+ 8000b4a:	f3bf 8f6f 	isb	sy
+ 8000b4e:	e7f3      	b.n	8000b38 <prvIdleTask+0xc>
+ 8000b50:	240050d8 	.word	0x240050d8
+
+08000b54 <xTaskCreate>:
+ 8000b54:	e92d 47f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, lr}
+ 8000b58:	ea4f 0a82 	mov.w	sl, r2, lsl #2
+ 8000b5c:	4607      	mov	r7, r0
+ 8000b5e:	460e      	mov	r6, r1
+ 8000b60:	4698      	mov	r8, r3
+ 8000b62:	4650      	mov	r0, sl
+ 8000b64:	f8dd 9024 	ldr.w	r9, [sp, #36]	@ 0x24
+ 8000b68:	f7ff fd7a 	bl	8000660 <pvPortMalloc>
+ 8000b6c:	4605      	mov	r5, r0
+ 8000b6e:	b918      	cbnz	r0, 8000b78 <xTaskCreate+0x24>
+ 8000b70:	f04f 30ff 	mov.w	r0, #4294967295	@ 0xffffffff
+ 8000b74:	e8bd 87f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, pc}
+ 8000b78:	2054      	movs	r0, #84	@ 0x54
+ 8000b7a:	f7ff fd71 	bl	8000660 <pvPortMalloc>
+ 8000b7e:	4604      	mov	r4, r0
+ 8000b80:	2800      	cmp	r0, #0
+ 8000b82:	f000 808e 	beq.w	8000ca2 <xTaskCreate+0x14e>
+ 8000b86:	f1aa 0a04 	sub.w	sl, sl, #4
+ 8000b8a:	2254      	movs	r2, #84	@ 0x54
+ 8000b8c:	2100      	movs	r1, #0
+ 8000b8e:	f000 faf4 	bl	800117a <memset>
+ 8000b92:	6325      	str	r5, [r4, #48]	@ 0x30
+ 8000b94:	4455      	add	r5, sl
+ 8000b96:	f025 0507 	bic.w	r5, r5, #7
+ 8000b9a:	b16e      	cbz	r6, 8000bb8 <xTaskCreate+0x64>
+ 8000b9c:	1e73      	subs	r3, r6, #1
+ 8000b9e:	f104 0233 	add.w	r2, r4, #51	@ 0x33
+ 8000ba2:	360f      	adds	r6, #15
+ 8000ba4:	f813 1f01 	ldrb.w	r1, [r3, #1]!
+ 8000ba8:	f802 1f01 	strb.w	r1, [r2, #1]!
+ 8000bac:	b109      	cbz	r1, 8000bb2 <xTaskCreate+0x5e>
+ 8000bae:	42b3      	cmp	r3, r6
+ 8000bb0:	d1f8      	bne.n	8000ba4 <xTaskCreate+0x50>
+ 8000bb2:	2300      	movs	r3, #0
+ 8000bb4:	f884 3043 	strb.w	r3, [r4, #67]	@ 0x43
+ 8000bb8:	9b08      	ldr	r3, [sp, #32]
+ 8000bba:	1d26      	adds	r6, r4, #4
+ 8000bbc:	2b04      	cmp	r3, #4
+ 8000bbe:	4630      	mov	r0, r6
+ 8000bc0:	bf28      	it	cs
+ 8000bc2:	2304      	movcs	r3, #4
+ 8000bc4:	469a      	mov	sl, r3
+ 8000bc6:	62e3      	str	r3, [r4, #44]	@ 0x2c
+ 8000bc8:	6463      	str	r3, [r4, #68]	@ 0x44
+ 8000bca:	f7ff fe1a 	bl	8000802 <vListInitialiseItem>
+ 8000bce:	f104 0018 	add.w	r0, r4, #24
+ 8000bd2:	f7ff fe16 	bl	8000802 <vListInitialiseItem>
+ 8000bd6:	f1ca 0305 	rsb	r3, sl, #5
+ 8000bda:	4642      	mov	r2, r8
+ 8000bdc:	4639      	mov	r1, r7
+ 8000bde:	4628      	mov	r0, r5
+ 8000be0:	6124      	str	r4, [r4, #16]
+ 8000be2:	61a3      	str	r3, [r4, #24]
+ 8000be4:	6264      	str	r4, [r4, #36]	@ 0x24
+ 8000be6:	f7ff fe65 	bl	80008b4 <pxPortInitialiseStack>
+ 8000bea:	6020      	str	r0, [r4, #0]
+ 8000bec:	f1b9 0f00 	cmp.w	r9, #0
+ 8000bf0:	d001      	beq.n	8000bf6 <xTaskCreate+0xa2>
+ 8000bf2:	f8c9 4000 	str.w	r4, [r9]
+ 8000bf6:	f7ff fe7f 	bl	80008f8 <vPortEnterCritical>
+ 8000bfa:	4b37      	ldr	r3, [pc, #220]	@ (8000cd8 <xTaskCreate+0x184>)
+ 8000bfc:	4f37      	ldr	r7, [pc, #220]	@ (8000cdc <xTaskCreate+0x188>)
+ 8000bfe:	681a      	ldr	r2, [r3, #0]
+ 8000c00:	f8df 8100 	ldr.w	r8, [pc, #256]	@ 8000d04 <xTaskCreate+0x1b0>
+ 8000c04:	3201      	adds	r2, #1
+ 8000c06:	601a      	str	r2, [r3, #0]
+ 8000c08:	683d      	ldr	r5, [r7, #0]
+ 8000c0a:	2d00      	cmp	r5, #0
+ 8000c0c:	d14d      	bne.n	8000caa <xTaskCreate+0x156>
+ 8000c0e:	603c      	str	r4, [r7, #0]
+ 8000c10:	681b      	ldr	r3, [r3, #0]
+ 8000c12:	2b01      	cmp	r3, #1
+ 8000c14:	d11f      	bne.n	8000c56 <xTaskCreate+0x102>
+ 8000c16:	46c1      	mov	r9, r8
+ 8000c18:	3501      	adds	r5, #1
+ 8000c1a:	4648      	mov	r0, r9
+ 8000c1c:	f7ff fde6 	bl	80007ec <vListInitialise>
+ 8000c20:	f109 0914 	add.w	r9, r9, #20
+ 8000c24:	2d05      	cmp	r5, #5
+ 8000c26:	d1f7      	bne.n	8000c18 <xTaskCreate+0xc4>
+ 8000c28:	f8df 90dc 	ldr.w	r9, [pc, #220]	@ 8000d08 <xTaskCreate+0x1b4>
+ 8000c2c:	4d2c      	ldr	r5, [pc, #176]	@ (8000ce0 <xTaskCreate+0x18c>)
+ 8000c2e:	4648      	mov	r0, r9
+ 8000c30:	f7ff fddc 	bl	80007ec <vListInitialise>
+ 8000c34:	4628      	mov	r0, r5
+ 8000c36:	f7ff fdd9 	bl	80007ec <vListInitialise>
+ 8000c3a:	482a      	ldr	r0, [pc, #168]	@ (8000ce4 <xTaskCreate+0x190>)
+ 8000c3c:	f7ff fdd6 	bl	80007ec <vListInitialise>
+ 8000c40:	4829      	ldr	r0, [pc, #164]	@ (8000ce8 <xTaskCreate+0x194>)
+ 8000c42:	f7ff fdd3 	bl	80007ec <vListInitialise>
+ 8000c46:	4829      	ldr	r0, [pc, #164]	@ (8000cec <xTaskCreate+0x198>)
+ 8000c48:	f7ff fdd0 	bl	80007ec <vListInitialise>
+ 8000c4c:	4b28      	ldr	r3, [pc, #160]	@ (8000cf0 <xTaskCreate+0x19c>)
+ 8000c4e:	f8c3 9000 	str.w	r9, [r3]
+ 8000c52:	4b28      	ldr	r3, [pc, #160]	@ (8000cf4 <xTaskCreate+0x1a0>)
+ 8000c54:	601d      	str	r5, [r3, #0]
+ 8000c56:	4a28      	ldr	r2, [pc, #160]	@ (8000cf8 <xTaskCreate+0x1a4>)
+ 8000c58:	6813      	ldr	r3, [r2, #0]
+ 8000c5a:	3301      	adds	r3, #1
+ 8000c5c:	6013      	str	r3, [r2, #0]
+ 8000c5e:	4a27      	ldr	r2, [pc, #156]	@ (8000cfc <xTaskCreate+0x1a8>)
+ 8000c60:	6ae3      	ldr	r3, [r4, #44]	@ 0x2c
+ 8000c62:	6811      	ldr	r1, [r2, #0]
+ 8000c64:	428b      	cmp	r3, r1
+ 8000c66:	d900      	bls.n	8000c6a <xTaskCreate+0x116>
+ 8000c68:	6013      	str	r3, [r2, #0]
+ 8000c6a:	2214      	movs	r2, #20
+ 8000c6c:	4353      	muls	r3, r2
+ 8000c6e:	eb08 0103 	add.w	r1, r8, r3
+ 8000c72:	684a      	ldr	r2, [r1, #4]
+ 8000c74:	6890      	ldr	r0, [r2, #8]
+ 8000c76:	60a2      	str	r2, [r4, #8]
+ 8000c78:	60e0      	str	r0, [r4, #12]
+ 8000c7a:	6046      	str	r6, [r0, #4]
+ 8000c7c:	6096      	str	r6, [r2, #8]
+ 8000c7e:	f858 2003 	ldr.w	r2, [r8, r3]
+ 8000c82:	6161      	str	r1, [r4, #20]
+ 8000c84:	3201      	adds	r2, #1
+ 8000c86:	f848 2003 	str.w	r2, [r8, r3]
+ 8000c8a:	f7ff fe47 	bl	800091c <vPortExitCritical>
+ 8000c8e:	4b1c      	ldr	r3, [pc, #112]	@ (8000d00 <xTaskCreate+0x1ac>)
+ 8000c90:	681b      	ldr	r3, [r3, #0]
+ 8000c92:	b123      	cbz	r3, 8000c9e <xTaskCreate+0x14a>
+ 8000c94:	683b      	ldr	r3, [r7, #0]
+ 8000c96:	6ada      	ldr	r2, [r3, #44]	@ 0x2c
+ 8000c98:	6ae3      	ldr	r3, [r4, #44]	@ 0x2c
+ 8000c9a:	429a      	cmp	r2, r3
+ 8000c9c:	d310      	bcc.n	8000cc0 <xTaskCreate+0x16c>
+ 8000c9e:	2001      	movs	r0, #1
+ 8000ca0:	e768      	b.n	8000b74 <xTaskCreate+0x20>
+ 8000ca2:	4628      	mov	r0, r5
+ 8000ca4:	f7ff fd58 	bl	8000758 <vPortFree>
+ 8000ca8:	e762      	b.n	8000b70 <xTaskCreate+0x1c>
+ 8000caa:	4b15      	ldr	r3, [pc, #84]	@ (8000d00 <xTaskCreate+0x1ac>)
+ 8000cac:	681a      	ldr	r2, [r3, #0]
+ 8000cae:	6ae3      	ldr	r3, [r4, #44]	@ 0x2c
+ 8000cb0:	2a00      	cmp	r2, #0
+ 8000cb2:	d1d0      	bne.n	8000c56 <xTaskCreate+0x102>
+ 8000cb4:	683a      	ldr	r2, [r7, #0]
+ 8000cb6:	6ad2      	ldr	r2, [r2, #44]	@ 0x2c
+ 8000cb8:	429a      	cmp	r2, r3
+ 8000cba:	d8cc      	bhi.n	8000c56 <xTaskCreate+0x102>
+ 8000cbc:	603c      	str	r4, [r7, #0]
+ 8000cbe:	e7ca      	b.n	8000c56 <xTaskCreate+0x102>
+ 8000cc0:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 8000cc4:	f04f 5280 	mov.w	r2, #268435456	@ 0x10000000
+ 8000cc8:	f8c3 2d04 	str.w	r2, [r3, #3332]	@ 0xd04
+ 8000ccc:	f3bf 8f4f 	dsb	sy
+ 8000cd0:	f3bf 8f6f 	isb	sy
+ 8000cd4:	e7e3      	b.n	8000c9e <xTaskCreate+0x14a>
+ 8000cd6:	bf00      	nop
+ 8000cd8:	24005064 	.word	0x24005064
+ 8000cdc:	2400513c 	.word	0x2400513c
+ 8000ce0:	240050b0 	.word	0x240050b0
+ 8000ce4:	24005094 	.word	0x24005094
+ 8000ce8:	24005080 	.word	0x24005080
+ 8000cec:	24005068 	.word	0x24005068
+ 8000cf0:	240050ac 	.word	0x240050ac
+ 8000cf4:	240050a8 	.word	0x240050a8
+ 8000cf8:	24005048 	.word	0x24005048
+ 8000cfc:	2400505c 	.word	0x2400505c
+ 8000d00:	24005058 	.word	0x24005058
+ 8000d04:	240050d8 	.word	0x240050d8
+ 8000d08:	240050c4 	.word	0x240050c4
+
+08000d0c <vTaskStartScheduler>:
+ 8000d0c:	b510      	push	{r4, lr}
+ 8000d0e:	b086      	sub	sp, #24
+ 8000d10:	2210      	movs	r2, #16
+ 8000d12:	2100      	movs	r1, #0
+ 8000d14:	a802      	add	r0, sp, #8
+ 8000d16:	f000 fa30 	bl	800117a <memset>
+ 8000d1a:	4a15      	ldr	r2, [pc, #84]	@ (8000d70 <vTaskStartScheduler+0x64>)
+ 8000d1c:	ab02      	add	r3, sp, #8
+ 8000d1e:	f812 4b01 	ldrb.w	r4, [r2], #1
+ 8000d22:	f803 4b01 	strb.w	r4, [r3], #1
+ 8000d26:	2c00      	cmp	r4, #0
+ 8000d28:	d1f9      	bne.n	8000d1e <vTaskStartScheduler+0x12>
+ 8000d2a:	4b12      	ldr	r3, [pc, #72]	@ (8000d74 <vTaskStartScheduler+0x68>)
+ 8000d2c:	2280      	movs	r2, #128	@ 0x80
+ 8000d2e:	a902      	add	r1, sp, #8
+ 8000d30:	4811      	ldr	r0, [pc, #68]	@ (8000d78 <vTaskStartScheduler+0x6c>)
+ 8000d32:	e9cd 4300 	strd	r4, r3, [sp]
+ 8000d36:	4623      	mov	r3, r4
+ 8000d38:	f7ff ff0c 	bl	8000b54 <xTaskCreate>
+ 8000d3c:	2801      	cmp	r0, #1
+ 8000d3e:	d113      	bne.n	8000d68 <vTaskStartScheduler+0x5c>
+ 8000d40:	f04f 0350 	mov.w	r3, #80	@ 0x50
+ 8000d44:	b672      	cpsid	i
+ 8000d46:	f383 8811 	msr	BASEPRI, r3
+ 8000d4a:	f3bf 8f6f 	isb	sy
+ 8000d4e:	f3bf 8f4f 	dsb	sy
+ 8000d52:	b662      	cpsie	i
+ 8000d54:	4b09      	ldr	r3, [pc, #36]	@ (8000d7c <vTaskStartScheduler+0x70>)
+ 8000d56:	f04f 32ff 	mov.w	r2, #4294967295	@ 0xffffffff
+ 8000d5a:	601a      	str	r2, [r3, #0]
+ 8000d5c:	4b08      	ldr	r3, [pc, #32]	@ (8000d80 <vTaskStartScheduler+0x74>)
+ 8000d5e:	6018      	str	r0, [r3, #0]
+ 8000d60:	4b08      	ldr	r3, [pc, #32]	@ (8000d84 <vTaskStartScheduler+0x78>)
+ 8000d62:	601c      	str	r4, [r3, #0]
+ 8000d64:	f7ff fe3a 	bl	80009dc <xPortStartScheduler>
+ 8000d68:	4b07      	ldr	r3, [pc, #28]	@ (8000d88 <vTaskStartScheduler+0x7c>)
+ 8000d6a:	681b      	ldr	r3, [r3, #0]
+ 8000d6c:	b006      	add	sp, #24
+ 8000d6e:	bd10      	pop	{r4, pc}
+ 8000d70:	08001207 	.word	0x08001207
+ 8000d74:	24005040 	.word	0x24005040
+ 8000d78:	08000b2d 	.word	0x08000b2d
+ 8000d7c:	24005044 	.word	0x24005044
+ 8000d80:	24005058 	.word	0x24005058
+ 8000d84:	24005060 	.word	0x24005060
+ 8000d88:	0800120c 	.word	0x0800120c
+
+08000d8c <vTaskSuspendAll>:
+ 8000d8c:	4a02      	ldr	r2, [pc, #8]	@ (8000d98 <vTaskSuspendAll+0xc>)
+ 8000d8e:	6813      	ldr	r3, [r2, #0]
+ 8000d90:	3301      	adds	r3, #1
+ 8000d92:	6013      	str	r3, [r2, #0]
+ 8000d94:	4770      	bx	lr
+ 8000d96:	bf00      	nop
+ 8000d98:	2400503c 	.word	0x2400503c
+
+08000d9c <xTaskIncrementTick>:
+ 8000d9c:	e92d 4ff8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 8000da0:	4b4e      	ldr	r3, [pc, #312]	@ (8000edc <xTaskIncrementTick+0x140>)
+ 8000da2:	681b      	ldr	r3, [r3, #0]
+ 8000da4:	2b00      	cmp	r3, #0
+ 8000da6:	f040 8093 	bne.w	8000ed0 <xTaskIncrementTick+0x134>
+ 8000daa:	4b4d      	ldr	r3, [pc, #308]	@ (8000ee0 <xTaskIncrementTick+0x144>)
+ 8000dac:	681c      	ldr	r4, [r3, #0]
+ 8000dae:	3401      	adds	r4, #1
+ 8000db0:	601c      	str	r4, [r3, #0]
+ 8000db2:	b95c      	cbnz	r4, 8000dcc <xTaskIncrementTick+0x30>
+ 8000db4:	4a4b      	ldr	r2, [pc, #300]	@ (8000ee4 <xTaskIncrementTick+0x148>)
+ 8000db6:	4b4c      	ldr	r3, [pc, #304]	@ (8000ee8 <xTaskIncrementTick+0x14c>)
+ 8000db8:	6811      	ldr	r1, [r2, #0]
+ 8000dba:	6818      	ldr	r0, [r3, #0]
+ 8000dbc:	6010      	str	r0, [r2, #0]
+ 8000dbe:	4a4b      	ldr	r2, [pc, #300]	@ (8000eec <xTaskIncrementTick+0x150>)
+ 8000dc0:	6019      	str	r1, [r3, #0]
+ 8000dc2:	6813      	ldr	r3, [r2, #0]
+ 8000dc4:	3301      	adds	r3, #1
+ 8000dc6:	6013      	str	r3, [r2, #0]
+ 8000dc8:	f7ff fe7a 	bl	8000ac0 <prvResetNextTaskUnblockTime>
+ 8000dcc:	4d48      	ldr	r5, [pc, #288]	@ (8000ef0 <xTaskIncrementTick+0x154>)
+ 8000dce:	2000      	movs	r0, #0
+ 8000dd0:	4a48      	ldr	r2, [pc, #288]	@ (8000ef4 <xTaskIncrementTick+0x158>)
+ 8000dd2:	682b      	ldr	r3, [r5, #0]
+ 8000dd4:	f8df b128 	ldr.w	fp, [pc, #296]	@ 8000f00 <xTaskIncrementTick+0x164>
+ 8000dd8:	429c      	cmp	r4, r3
+ 8000dda:	d20f      	bcs.n	8000dfc <xTaskIncrementTick+0x60>
+ 8000ddc:	f8db 3000 	ldr.w	r3, [fp]
+ 8000de0:	2114      	movs	r1, #20
+ 8000de2:	6adb      	ldr	r3, [r3, #44]	@ 0x2c
+ 8000de4:	434b      	muls	r3, r1
+ 8000de6:	58d3      	ldr	r3, [r2, r3]
+ 8000de8:	2b02      	cmp	r3, #2
+ 8000dea:	4b43      	ldr	r3, [pc, #268]	@ (8000ef8 <xTaskIncrementTick+0x15c>)
+ 8000dec:	681b      	ldr	r3, [r3, #0]
+ 8000dee:	bf28      	it	cs
+ 8000df0:	2001      	movcs	r0, #1
+ 8000df2:	2b00      	cmp	r3, #0
+ 8000df4:	bf18      	it	ne
+ 8000df6:	2001      	movne	r0, #1
+ 8000df8:	e8bd 8ff8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+ 8000dfc:	4607      	mov	r7, r0
+ 8000dfe:	f8df c104 	ldr.w	ip, [pc, #260]	@ 8000f04 <xTaskIncrementTick+0x168>
+ 8000e02:	4b38      	ldr	r3, [pc, #224]	@ (8000ee4 <xTaskIncrementTick+0x148>)
+ 8000e04:	681b      	ldr	r3, [r3, #0]
+ 8000e06:	681b      	ldr	r3, [r3, #0]
+ 8000e08:	b91b      	cbnz	r3, 8000e12 <xTaskIncrementTick+0x76>
+ 8000e0a:	f04f 33ff 	mov.w	r3, #4294967295	@ 0xffffffff
+ 8000e0e:	602b      	str	r3, [r5, #0]
+ 8000e10:	e7e4      	b.n	8000ddc <xTaskIncrementTick+0x40>
+ 8000e12:	4b34      	ldr	r3, [pc, #208]	@ (8000ee4 <xTaskIncrementTick+0x148>)
+ 8000e14:	681b      	ldr	r3, [r3, #0]
+ 8000e16:	68db      	ldr	r3, [r3, #12]
+ 8000e18:	68db      	ldr	r3, [r3, #12]
+ 8000e1a:	6859      	ldr	r1, [r3, #4]
+ 8000e1c:	428c      	cmp	r4, r1
+ 8000e1e:	d201      	bcs.n	8000e24 <xTaskIncrementTick+0x88>
+ 8000e20:	6029      	str	r1, [r5, #0]
+ 8000e22:	e7db      	b.n	8000ddc <xTaskIncrementTick+0x40>
+ 8000e24:	f8d3 8014 	ldr.w	r8, [r3, #20]
+ 8000e28:	f103 0e04 	add.w	lr, r3, #4
+ 8000e2c:	e9d3 1902 	ldrd	r1, r9, [r3, #8]
+ 8000e30:	f8c1 9008 	str.w	r9, [r1, #8]
+ 8000e34:	f8c9 1004 	str.w	r1, [r9, #4]
+ 8000e38:	f8d8 1004 	ldr.w	r1, [r8, #4]
+ 8000e3c:	4571      	cmp	r1, lr
+ 8000e3e:	f8d8 1000 	ldr.w	r1, [r8]
+ 8000e42:	f101 31ff 	add.w	r1, r1, #4294967295	@ 0xffffffff
+ 8000e46:	bf08      	it	eq
+ 8000e48:	f8c8 9004 	streq.w	r9, [r8, #4]
+ 8000e4c:	615f      	str	r7, [r3, #20]
+ 8000e4e:	f8c8 1000 	str.w	r1, [r8]
+ 8000e52:	f8d3 8028 	ldr.w	r8, [r3, #40]	@ 0x28
+ 8000e56:	f1b8 0f00 	cmp.w	r8, #0
+ 8000e5a:	d014      	beq.n	8000e86 <xTaskIncrementTick+0xea>
+ 8000e5c:	f103 0a18 	add.w	sl, r3, #24
+ 8000e60:	e9d3 1907 	ldrd	r1, r9, [r3, #28]
+ 8000e64:	f8c1 9008 	str.w	r9, [r1, #8]
+ 8000e68:	f8c9 1004 	str.w	r1, [r9, #4]
+ 8000e6c:	f8d8 1004 	ldr.w	r1, [r8, #4]
+ 8000e70:	4551      	cmp	r1, sl
+ 8000e72:	f8d8 1000 	ldr.w	r1, [r8]
+ 8000e76:	f101 31ff 	add.w	r1, r1, #4294967295	@ 0xffffffff
+ 8000e7a:	bf08      	it	eq
+ 8000e7c:	f8c8 9004 	streq.w	r9, [r8, #4]
+ 8000e80:	629f      	str	r7, [r3, #40]	@ 0x28
+ 8000e82:	f8c8 1000 	str.w	r1, [r8]
+ 8000e86:	6ad9      	ldr	r1, [r3, #44]	@ 0x2c
+ 8000e88:	f8dc 8000 	ldr.w	r8, [ip]
+ 8000e8c:	4541      	cmp	r1, r8
+ 8000e8e:	d901      	bls.n	8000e94 <xTaskIncrementTick+0xf8>
+ 8000e90:	f8cc 1000 	str.w	r1, [ip]
+ 8000e94:	2614      	movs	r6, #20
+ 8000e96:	fb06 f801 	mul.w	r8, r6, r1
+ 8000e9a:	eb02 0a08 	add.w	sl, r2, r8
+ 8000e9e:	f8da 9004 	ldr.w	r9, [sl, #4]
+ 8000ea2:	f8d9 6008 	ldr.w	r6, [r9, #8]
+ 8000ea6:	f8c3 9008 	str.w	r9, [r3, #8]
+ 8000eaa:	60de      	str	r6, [r3, #12]
+ 8000eac:	f8c6 e004 	str.w	lr, [r6, #4]
+ 8000eb0:	f8c9 e008 	str.w	lr, [r9, #8]
+ 8000eb4:	f8c3 a014 	str.w	sl, [r3, #20]
+ 8000eb8:	f852 3008 	ldr.w	r3, [r2, r8]
+ 8000ebc:	3301      	adds	r3, #1
+ 8000ebe:	f842 3008 	str.w	r3, [r2, r8]
+ 8000ec2:	f8db 3000 	ldr.w	r3, [fp]
+ 8000ec6:	6adb      	ldr	r3, [r3, #44]	@ 0x2c
+ 8000ec8:	4299      	cmp	r1, r3
+ 8000eca:	bf88      	it	hi
+ 8000ecc:	2001      	movhi	r0, #1
+ 8000ece:	e798      	b.n	8000e02 <xTaskIncrementTick+0x66>
+ 8000ed0:	4a0a      	ldr	r2, [pc, #40]	@ (8000efc <xTaskIncrementTick+0x160>)
+ 8000ed2:	2000      	movs	r0, #0
+ 8000ed4:	6813      	ldr	r3, [r2, #0]
+ 8000ed6:	3301      	adds	r3, #1
+ 8000ed8:	6013      	str	r3, [r2, #0]
+ 8000eda:	e78d      	b.n	8000df8 <xTaskIncrementTick+0x5c>
+ 8000edc:	2400503c 	.word	0x2400503c
+ 8000ee0:	24005060 	.word	0x24005060
+ 8000ee4:	240050ac 	.word	0x240050ac
+ 8000ee8:	240050a8 	.word	0x240050a8
+ 8000eec:	2400504c 	.word	0x2400504c
+ 8000ef0:	24005044 	.word	0x24005044
+ 8000ef4:	240050d8 	.word	0x240050d8
+ 8000ef8:	24005050 	.word	0x24005050
+ 8000efc:	24005054 	.word	0x24005054
+ 8000f00:	2400513c 	.word	0x2400513c
+ 8000f04:	2400505c 	.word	0x2400505c
+
+08000f08 <xTaskResumeAll>:
+ 8000f08:	e92d 4ff8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 8000f0c:	f7ff fcf4 	bl	80008f8 <vPortEnterCritical>
+ 8000f10:	4b47      	ldr	r3, [pc, #284]	@ (8001030 <xTaskResumeAll+0x128>)
+ 8000f12:	681a      	ldr	r2, [r3, #0]
+ 8000f14:	3a01      	subs	r2, #1
+ 8000f16:	601a      	str	r2, [r3, #0]
+ 8000f18:	681b      	ldr	r3, [r3, #0]
+ 8000f1a:	b12b      	cbz	r3, 8000f28 <xTaskResumeAll+0x20>
+ 8000f1c:	2400      	movs	r4, #0
+ 8000f1e:	f7ff fcfd 	bl	800091c <vPortExitCritical>
+ 8000f22:	4620      	mov	r0, r4
+ 8000f24:	e8bd 8ff8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+ 8000f28:	4a42      	ldr	r2, [pc, #264]	@ (8001034 <xTaskResumeAll+0x12c>)
+ 8000f2a:	6812      	ldr	r2, [r2, #0]
+ 8000f2c:	2a00      	cmp	r2, #0
+ 8000f2e:	d0f5      	beq.n	8000f1c <xTaskResumeAll+0x14>
+ 8000f30:	4841      	ldr	r0, [pc, #260]	@ (8001038 <xTaskResumeAll+0x130>)
+ 8000f32:	2514      	movs	r5, #20
+ 8000f34:	4c41      	ldr	r4, [pc, #260]	@ (800103c <xTaskResumeAll+0x134>)
+ 8000f36:	f04f 0c01 	mov.w	ip, #1
+ 8000f3a:	4a41      	ldr	r2, [pc, #260]	@ (8001040 <xTaskResumeAll+0x138>)
+ 8000f3c:	4e41      	ldr	r6, [pc, #260]	@ (8001044 <xTaskResumeAll+0x13c>)
+ 8000f3e:	4f42      	ldr	r7, [pc, #264]	@ (8001048 <xTaskResumeAll+0x140>)
+ 8000f40:	e052      	b.n	8000fe8 <xTaskResumeAll+0xe0>
+ 8000f42:	68c3      	ldr	r3, [r0, #12]
+ 8000f44:	68db      	ldr	r3, [r3, #12]
+ 8000f46:	f8d3 e028 	ldr.w	lr, [r3, #40]	@ 0x28
+ 8000f4a:	f103 0918 	add.w	r9, r3, #24
+ 8000f4e:	e9d3 1807 	ldrd	r1, r8, [r3, #28]
+ 8000f52:	f8c1 8008 	str.w	r8, [r1, #8]
+ 8000f56:	f8c8 1004 	str.w	r1, [r8, #4]
+ 8000f5a:	f8de 1004 	ldr.w	r1, [lr, #4]
+ 8000f5e:	4549      	cmp	r1, r9
+ 8000f60:	f04f 0100 	mov.w	r1, #0
+ 8000f64:	bf08      	it	eq
+ 8000f66:	f8ce 8004 	streq.w	r8, [lr, #4]
+ 8000f6a:	6299      	str	r1, [r3, #40]	@ 0x28
+ 8000f6c:	f8de 1000 	ldr.w	r1, [lr]
+ 8000f70:	3901      	subs	r1, #1
+ 8000f72:	f8ce 1000 	str.w	r1, [lr]
+ 8000f76:	f8d3 e014 	ldr.w	lr, [r3, #20]
+ 8000f7a:	f103 0904 	add.w	r9, r3, #4
+ 8000f7e:	e9d3 1802 	ldrd	r1, r8, [r3, #8]
+ 8000f82:	f8c1 8008 	str.w	r8, [r1, #8]
+ 8000f86:	f8c8 1004 	str.w	r1, [r8, #4]
+ 8000f8a:	f8de 1004 	ldr.w	r1, [lr, #4]
+ 8000f8e:	4549      	cmp	r1, r9
+ 8000f90:	f8de 1000 	ldr.w	r1, [lr]
+ 8000f94:	f101 31ff 	add.w	r1, r1, #4294967295	@ 0xffffffff
+ 8000f98:	bf08      	it	eq
+ 8000f9a:	f8ce 8004 	streq.w	r8, [lr, #4]
+ 8000f9e:	f8ce 1000 	str.w	r1, [lr]
+ 8000fa2:	f8d3 e02c 	ldr.w	lr, [r3, #44]	@ 0x2c
+ 8000fa6:	6821      	ldr	r1, [r4, #0]
+ 8000fa8:	458e      	cmp	lr, r1
+ 8000faa:	d901      	bls.n	8000fb0 <xTaskResumeAll+0xa8>
+ 8000fac:	f8c4 e000 	str.w	lr, [r4]
+ 8000fb0:	fb05 f80e 	mul.w	r8, r5, lr
+ 8000fb4:	eb02 0a08 	add.w	sl, r2, r8
+ 8000fb8:	f8da 1004 	ldr.w	r1, [sl, #4]
+ 8000fbc:	f8d1 b008 	ldr.w	fp, [r1, #8]
+ 8000fc0:	6099      	str	r1, [r3, #8]
+ 8000fc2:	f8c3 b00c 	str.w	fp, [r3, #12]
+ 8000fc6:	f8cb 9004 	str.w	r9, [fp, #4]
+ 8000fca:	f8c1 9008 	str.w	r9, [r1, #8]
+ 8000fce:	f852 1008 	ldr.w	r1, [r2, r8]
+ 8000fd2:	f8c3 a014 	str.w	sl, [r3, #20]
+ 8000fd6:	3101      	adds	r1, #1
+ 8000fd8:	f842 1008 	str.w	r1, [r2, r8]
+ 8000fdc:	6831      	ldr	r1, [r6, #0]
+ 8000fde:	6ac9      	ldr	r1, [r1, #44]	@ 0x2c
+ 8000fe0:	458e      	cmp	lr, r1
+ 8000fe2:	d901      	bls.n	8000fe8 <xTaskResumeAll+0xe0>
+ 8000fe4:	f8c7 c000 	str.w	ip, [r7]
+ 8000fe8:	6801      	ldr	r1, [r0, #0]
+ 8000fea:	2900      	cmp	r1, #0
+ 8000fec:	d1a9      	bne.n	8000f42 <xTaskResumeAll+0x3a>
+ 8000fee:	b10b      	cbz	r3, 8000ff4 <xTaskResumeAll+0xec>
+ 8000ff0:	f7ff fd66 	bl	8000ac0 <prvResetNextTaskUnblockTime>
+ 8000ff4:	4d15      	ldr	r5, [pc, #84]	@ (800104c <xTaskResumeAll+0x144>)
+ 8000ff6:	682c      	ldr	r4, [r5, #0]
+ 8000ff8:	b144      	cbz	r4, 800100c <xTaskResumeAll+0x104>
+ 8000ffa:	4e13      	ldr	r6, [pc, #76]	@ (8001048 <xTaskResumeAll+0x140>)
+ 8000ffc:	2701      	movs	r7, #1
+ 8000ffe:	f7ff fecd 	bl	8000d9c <xTaskIncrementTick>
+ 8001002:	b100      	cbz	r0, 8001006 <xTaskResumeAll+0xfe>
+ 8001004:	6037      	str	r7, [r6, #0]
+ 8001006:	3c01      	subs	r4, #1
+ 8001008:	d1f9      	bne.n	8000ffe <xTaskResumeAll+0xf6>
+ 800100a:	602c      	str	r4, [r5, #0]
+ 800100c:	4b0e      	ldr	r3, [pc, #56]	@ (8001048 <xTaskResumeAll+0x140>)
+ 800100e:	681b      	ldr	r3, [r3, #0]
+ 8001010:	2b00      	cmp	r3, #0
+ 8001012:	d083      	beq.n	8000f1c <xTaskResumeAll+0x14>
+ 8001014:	4b0b      	ldr	r3, [pc, #44]	@ (8001044 <xTaskResumeAll+0x13c>)
+ 8001016:	f04f 5280 	mov.w	r2, #268435456	@ 0x10000000
+ 800101a:	681b      	ldr	r3, [r3, #0]
+ 800101c:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 8001020:	f8c3 2d04 	str.w	r2, [r3, #3332]	@ 0xd04
+ 8001024:	f3bf 8f4f 	dsb	sy
+ 8001028:	f3bf 8f6f 	isb	sy
+ 800102c:	2401      	movs	r4, #1
+ 800102e:	e776      	b.n	8000f1e <xTaskResumeAll+0x16>
+ 8001030:	2400503c 	.word	0x2400503c
+ 8001034:	24005064 	.word	0x24005064
+ 8001038:	24005094 	.word	0x24005094
+ 800103c:	2400505c 	.word	0x2400505c
+ 8001040:	240050d8 	.word	0x240050d8
+ 8001044:	2400513c 	.word	0x2400513c
+ 8001048:	24005050 	.word	0x24005050
+ 800104c:	24005054 	.word	0x24005054
+
+08001050 <vTaskDelay>:
+ 8001050:	b508      	push	{r3, lr}
+ 8001052:	b950      	cbnz	r0, 800106a <vTaskDelay+0x1a>
+ 8001054:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 8001058:	f04f 5280 	mov.w	r2, #268435456	@ 0x10000000
+ 800105c:	f8c3 2d04 	str.w	r2, [r3, #3332]	@ 0xd04
+ 8001060:	f3bf 8f4f 	dsb	sy
+ 8001064:	f3bf 8f6f 	isb	sy
+ 8001068:	bd08      	pop	{r3, pc}
+ 800106a:	2100      	movs	r1, #0
+ 800106c:	f7ff fe8e 	bl	8000d8c <vTaskSuspendAll>
+ 8001070:	f7ff fcdc 	bl	8000a2c <prvAddCurrentTaskToDelayedList>
+ 8001074:	f7ff ff48 	bl	8000f08 <xTaskResumeAll>
+ 8001078:	2800      	cmp	r0, #0
+ 800107a:	d0eb      	beq.n	8001054 <vTaskDelay+0x4>
+ 800107c:	e7f4      	b.n	8001068 <vTaskDelay+0x18>
+	...
+
+08001080 <vTaskSwitchContext>:
+ 8001080:	4b13      	ldr	r3, [pc, #76]	@ (80010d0 <vTaskSwitchContext+0x50>)
+ 8001082:	681a      	ldr	r2, [r3, #0]
+ 8001084:	4b13      	ldr	r3, [pc, #76]	@ (80010d4 <vTaskSwitchContext+0x54>)
+ 8001086:	b570      	push	{r4, r5, r6, lr}
+ 8001088:	b112      	cbz	r2, 8001090 <vTaskSwitchContext+0x10>
+ 800108a:	2201      	movs	r2, #1
+ 800108c:	601a      	str	r2, [r3, #0]
+ 800108e:	bd70      	pop	{r4, r5, r6, pc}
+ 8001090:	4c11      	ldr	r4, [pc, #68]	@ (80010d8 <vTaskSwitchContext+0x58>)
+ 8001092:	2614      	movs	r6, #20
+ 8001094:	601a      	str	r2, [r3, #0]
+ 8001096:	4a11      	ldr	r2, [pc, #68]	@ (80010dc <vTaskSwitchContext+0x5c>)
+ 8001098:	6821      	ldr	r1, [r4, #0]
+ 800109a:	fb06 f301 	mul.w	r3, r6, r1
+ 800109e:	58d5      	ldr	r5, [r2, r3]
+ 80010a0:	1898      	adds	r0, r3, r2
+ 80010a2:	b195      	cbz	r5, 80010ca <vTaskSwitchContext+0x4a>
+ 80010a4:	6845      	ldr	r5, [r0, #4]
+ 80010a6:	3308      	adds	r3, #8
+ 80010a8:	686d      	ldr	r5, [r5, #4]
+ 80010aa:	4413      	add	r3, r2
+ 80010ac:	429d      	cmp	r5, r3
+ 80010ae:	6045      	str	r5, [r0, #4]
+ 80010b0:	bf04      	itt	eq
+ 80010b2:	68c3      	ldreq	r3, [r0, #12]
+ 80010b4:	6043      	streq	r3, [r0, #4]
+ 80010b6:	2314      	movs	r3, #20
+ 80010b8:	fb03 2201 	mla	r2, r3, r1, r2
+ 80010bc:	6853      	ldr	r3, [r2, #4]
+ 80010be:	68da      	ldr	r2, [r3, #12]
+ 80010c0:	4b07      	ldr	r3, [pc, #28]	@ (80010e0 <vTaskSwitchContext+0x60>)
+ 80010c2:	601a      	str	r2, [r3, #0]
+ 80010c4:	6021      	str	r1, [r4, #0]
+ 80010c6:	681b      	ldr	r3, [r3, #0]
+ 80010c8:	e7e1      	b.n	800108e <vTaskSwitchContext+0xe>
+ 80010ca:	3901      	subs	r1, #1
+ 80010cc:	e7e5      	b.n	800109a <vTaskSwitchContext+0x1a>
+ 80010ce:	bf00      	nop
+ 80010d0:	2400503c 	.word	0x2400503c
+ 80010d4:	24005050 	.word	0x24005050
+ 80010d8:	2400505c 	.word	0x2400505c
+ 80010dc:	240050d8 	.word	0x240050d8
+ 80010e0:	2400513c 	.word	0x2400513c
+
+080010e4 <main>:
+ 80010e4:	b508      	push	{r3, lr}
+ 80010e6:	4b0f      	ldr	r3, [pc, #60]	@ (8001124 <main+0x40>)
+ 80010e8:	2005      	movs	r0, #5
+ 80010ea:	f8d3 20e0 	ldr.w	r2, [r3, #224]	@ 0xe0
+ 80010ee:	f042 0201 	orr.w	r2, r2, #1
+ 80010f2:	f8c3 20e0 	str.w	r2, [r3, #224]	@ 0xe0
+ 80010f6:	f8d3 20e0 	ldr.w	r2, [r3, #224]	@ 0xe0
+ 80010fa:	f042 0202 	orr.w	r2, r2, #2
+ 80010fe:	f8c3 20e0 	str.w	r2, [r3, #224]	@ 0xe0
+ 8001102:	f8d3 20e0 	ldr.w	r2, [r3, #224]	@ 0xe0
+ 8001106:	f042 0204 	orr.w	r2, r2, #4
+ 800110a:	f8c3 20e0 	str.w	r2, [r3, #224]	@ 0xe0
+ 800110e:	f8d3 20f4 	ldr.w	r2, [r3, #244]	@ 0xf4
+ 8001112:	f042 0202 	orr.w	r2, r2, #2
+ 8001116:	f8c3 20f4 	str.w	r2, [r3, #244]	@ 0xf4
+ 800111a:	f7ff f9d3 	bl	80004c4 <GPIO_TEST>
+ 800111e:	f7ff fdf5 	bl	8000d0c <vTaskStartScheduler>
+ 8001122:	e7fe      	b.n	8001122 <main+0x3e>
+ 8001124:	58024400 	.word	0x58024400
+
+08001128 <Reset_Handler>:
+ 8001128:	480d      	ldr	r0, [pc, #52]	@ (8001160 <LoopForever+0x2>)
+ 800112a:	4685      	mov	sp, r0
+ 800112c:	f3af 8000 	nop.w
+ 8001130:	480c      	ldr	r0, [pc, #48]	@ (8001164 <LoopForever+0x6>)
+ 8001132:	490d      	ldr	r1, [pc, #52]	@ (8001168 <LoopForever+0xa>)
+ 8001134:	4a0d      	ldr	r2, [pc, #52]	@ (800116c <LoopForever+0xe>)
+ 8001136:	2300      	movs	r3, #0
+ 8001138:	e002      	b.n	8001140 <LoopCopyDataInit>
+
+0800113a <CopyDataInit>:
+ 800113a:	58d4      	ldr	r4, [r2, r3]
+ 800113c:	50c4      	str	r4, [r0, r3]
+ 800113e:	3304      	adds	r3, #4
+
+08001140 <LoopCopyDataInit>:
+ 8001140:	18c4      	adds	r4, r0, r3
+ 8001142:	428c      	cmp	r4, r1
+ 8001144:	d3f9      	bcc.n	800113a <CopyDataInit>
+ 8001146:	4a0a      	ldr	r2, [pc, #40]	@ (8001170 <LoopForever+0x12>)
+ 8001148:	4c0a      	ldr	r4, [pc, #40]	@ (8001174 <LoopForever+0x16>)
+ 800114a:	2300      	movs	r3, #0
+ 800114c:	e001      	b.n	8001152 <LoopFillZerobss>
+
+0800114e <FillZerobss>:
+ 800114e:	6013      	str	r3, [r2, #0]
+ 8001150:	3204      	adds	r2, #4
+
+08001152 <LoopFillZerobss>:
+ 8001152:	42a2      	cmp	r2, r4
+ 8001154:	d3fb      	bcc.n	800114e <FillZerobss>
+ 8001156:	f000 f819 	bl	800118c <__libc_init_array>
+ 800115a:	f7ff ffc3 	bl	80010e4 <main>
+
+0800115e <LoopForever>:
+ 800115e:	e7fe      	b.n	800115e <LoopForever>
+ 8001160:	24100000 	.word	0x24100000
+ 8001164:	24000000 	.word	0x24000000
+ 8001168:	24000004 	.word	0x24000004
+ 800116c:	08001218 	.word	0x08001218
+ 8001170:	24000004 	.word	0x24000004
+ 8001174:	24005140 	.word	0x24005140
+
+08001178 <ADC1_2_IRQHandler>:
+ 8001178:	e7fe      	b.n	8001178 <ADC1_2_IRQHandler>
+
+0800117a <memset>:
+ 800117a:	4402      	add	r2, r0
+ 800117c:	4603      	mov	r3, r0
+ 800117e:	4293      	cmp	r3, r2
+ 8001180:	d100      	bne.n	8001184 <memset+0xa>
+ 8001182:	4770      	bx	lr
+ 8001184:	f803 1b01 	strb.w	r1, [r3], #1
+ 8001188:	e7f9      	b.n	800117e <memset+0x4>
+	...
+
+0800118c <__libc_init_array>:
+ 800118c:	b570      	push	{r4, r5, r6, lr}
+ 800118e:	4d0d      	ldr	r5, [pc, #52]	@ (80011c4 <__libc_init_array+0x38>)
+ 8001190:	4c0d      	ldr	r4, [pc, #52]	@ (80011c8 <__libc_init_array+0x3c>)
+ 8001192:	1b64      	subs	r4, r4, r5
+ 8001194:	10a4      	asrs	r4, r4, #2
+ 8001196:	2600      	movs	r6, #0
+ 8001198:	42a6      	cmp	r6, r4
+ 800119a:	d109      	bne.n	80011b0 <__libc_init_array+0x24>
+ 800119c:	4d0b      	ldr	r5, [pc, #44]	@ (80011cc <__libc_init_array+0x40>)
+ 800119e:	4c0c      	ldr	r4, [pc, #48]	@ (80011d0 <__libc_init_array+0x44>)
+ 80011a0:	f000 f818 	bl	80011d4 <_init>
+ 80011a4:	1b64      	subs	r4, r4, r5
+ 80011a6:	10a4      	asrs	r4, r4, #2
+ 80011a8:	2600      	movs	r6, #0
+ 80011aa:	42a6      	cmp	r6, r4
+ 80011ac:	d105      	bne.n	80011ba <__libc_init_array+0x2e>
+ 80011ae:	bd70      	pop	{r4, r5, r6, pc}
+ 80011b0:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80011b4:	4798      	blx	r3
+ 80011b6:	3601      	adds	r6, #1
+ 80011b8:	e7ee      	b.n	8001198 <__libc_init_array+0xc>
+ 80011ba:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80011be:	4798      	blx	r3
+ 80011c0:	3601      	adds	r6, #1
+ 80011c2:	e7f2      	b.n	80011aa <__libc_init_array+0x1e>
+ 80011c4:	08001210 	.word	0x08001210
+ 80011c8:	08001210 	.word	0x08001210
+ 80011cc:	08001210 	.word	0x08001210
+ 80011d0:	08001214 	.word	0x08001214
+
+080011d4 <_init>:
+ 80011d4:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80011d6:	bf00      	nop
+ 80011d8:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80011da:	bc08      	pop	{r3}
+ 80011dc:	469e      	mov	lr, r3
+ 80011de:	4770      	bx	lr
+
+080011e0 <_fini>:
+ 80011e0:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80011e2:	bf00      	nop
+ 80011e4:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80011e6:	bc08      	pop	{r3}
+ 80011e8:	469e      	mov	lr, r3
+ 80011ea:	4770      	bx	lr

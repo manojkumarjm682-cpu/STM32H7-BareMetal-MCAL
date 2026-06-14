@@ -1,0 +1,12 @@
+../FreeRTOS/Src/port.c:228:13:prvTaskExitError	2
+../FreeRTOS/Src/port.c:272:13:prvPortStartFirstTask	1
+../FreeRTOS/Src/port.c:824:13:vPortEnableVFP	1
+../FreeRTOS/Src/port.c:196:15:pxPortInitialiseStack	1
+../FreeRTOS/Src/port.c:254:6:SVC_Handler	1
+../FreeRTOS/Src/port.c:455:6:vPortEndScheduler	1
+../FreeRTOS/Src/port.c:463:6:vPortEnterCritical	1
+../FreeRTOS/Src/port.c:480:6:vPortExitCritical	2
+../FreeRTOS/Src/port.c:492:6:PendSV_Handler	1
+../FreeRTOS/Src/port.c:550:6:SysTick_Handler	2
+../FreeRTOS/Src/port.c:802:32:vPortSetupTimerInterrupt	1
+../FreeRTOS/Src/port.c:299:12:xPortStartScheduler	1

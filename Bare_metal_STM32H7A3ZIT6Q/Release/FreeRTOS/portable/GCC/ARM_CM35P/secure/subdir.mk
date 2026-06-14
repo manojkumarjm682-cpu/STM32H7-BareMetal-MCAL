@@ -1,0 +1,36 @@
+################################################################################
+# Automatically-generated file. Do not edit!
+# Toolchain: GNU Tools for STM32 (13.3.rel1)
+################################################################################
+
+# Add inputs and outputs from these tool invocations to the build variables 
+C_SRCS += \
+../FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.c \
+../FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.c \
+../FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.c \
+../FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.c 
+
+OBJS += \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.o \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.o \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.o \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.o 
+
+C_DEPS += \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.d \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.d \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.d \
+./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.d 
+
+
+# Each subdirectory must supply rules for building sources it contributes
+FreeRTOS/portable/GCC/ARM_CM35P/secure/%.o FreeRTOS/portable/GCC/ARM_CM35P/secure/%.su FreeRTOS/portable/GCC/ARM_CM35P/secure/%.cyclo: ../FreeRTOS/portable/GCC/ARM_CM35P/secure/%.c FreeRTOS/portable/GCC/ARM_CM35P/secure/subdir.mk
+	arm-none-eabi-gcc "$<" -mcpu=cortex-m7 -std=gnu11 -DSTM32 -DSTM32H7SINGLE -DSTM32H7 -DSTM32H7A3ZITxQ -c -I../Inc -I"/Users/manoj/STM32CubeIDE/workspace_STM32H7/Bare_metal_STM32H7A3ZIT6Q/Inc" -I"/Users/manoj/STM32CubeIDE/workspace_STM32H7/Bare_metal_STM32H7A3ZIT6Q/FreeRTOS/include" -I"/Users/manoj/STM32CubeIDE/workspace_STM32H7/Bare_metal_STM32H7A3ZIT6Q/FreeRTOS/portable/GCC/ARM_CM7/r0p1" -Os -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
+
+clean: clean-FreeRTOS-2f-portable-2f-GCC-2f-ARM_CM35P-2f-secure
+
+clean-FreeRTOS-2f-portable-2f-GCC-2f-ARM_CM35P-2f-secure:
+	-$(RM) ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.cyclo ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.d ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.o ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context.su ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.cyclo ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.d ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.o ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_context_port.su ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.cyclo ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.d ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.o ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_heap.su ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.cyclo ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.d ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.o ./FreeRTOS/portable/GCC/ARM_CM35P/secure/secure_init.su
+
+.PHONY: clean-FreeRTOS-2f-portable-2f-GCC-2f-ARM_CM35P-2f-secure
+
