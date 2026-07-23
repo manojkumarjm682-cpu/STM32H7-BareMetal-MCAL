@@ -12,6 +12,7 @@ RM := rm -rf
 -include Startup/subdir.mk
 -include Src/subdir.mk
 -include FreeRTOS/Src/subdir.mk
+-include Drivers/UART_DRIVER/src/subdir.mk
 -include Drivers/RCC_DRIVER/Src/subdir.mk
 -include Drivers/GPIO_DRIVER/Src/subdir.mk
 -include objects.mk
@@ -65,8 +66,8 @@ all: main-build
 main-build: Bare_metal_STM32H7A3ZIT6Q.elf secondary-outputs
 
 # Tool invocations
-Bare_metal_STM32H7A3ZIT6Q.elf Bare_metal_STM32H7A3ZIT6Q.map: $(OBJS) $(USER_OBJS) /Users/manoj/Desktop/2026/STM32/Bare_metal_STM32H7A3ZIT6Q/STM32H7A3ZITXQ_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "Bare_metal_STM32H7A3ZIT6Q.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"/Users/manoj/Desktop/2026/STM32/Bare_metal_STM32H7A3ZIT6Q/STM32H7A3ZITXQ_FLASH.ld" --specs=nosys.specs -Wl,-Map="Bare_metal_STM32H7A3ZIT6Q.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Bare_metal_STM32H7A3ZIT6Q.elf Bare_metal_STM32H7A3ZIT6Q.map: $(OBJS) $(USER_OBJS) /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/STM32H7A3ZITXQ_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "Bare_metal_STM32H7A3ZIT6Q.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"/Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/STM32H7A3ZITXQ_FLASH.ld" --specs=nosys.specs -Wl,-Map="Bare_metal_STM32H7A3ZIT6Q.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

@@ -1,5 +1,7 @@
 "./Drivers/GPIO_DRIVER/Src/stm32h7xx_gpio.o"
 "./Drivers/RCC_DRIVER/Src/stm32h7xx_rcc.o"
+"./Drivers/UART_DRIVER/src/uart.o"
+"./Drivers/UART_DRIVER/src/uart_cfg.o"
 "./FreeRTOS/Src/heap_4.o"
 "./FreeRTOS/Src/list.o"
 "./FreeRTOS/Src/port.o"

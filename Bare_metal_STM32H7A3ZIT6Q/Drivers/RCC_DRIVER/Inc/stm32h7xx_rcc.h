@@ -151,4 +151,83 @@ typedef struct
 #define SYSCFG_PCLK_DI()    (RCC->APB4ENR &= ~(1U << 1))
 #define SYSCFG_PCLK_RESET() do { RCC->APB4RSTR |= (1U << 0); RCC->APB4RSTR &= ~(1U << 0); } while(0)
 
+
+/******************************************************************************
+ *                         USART Peripheral Clock Control
+ ******************************************************************************/
+
+/* USART Peripheral Clock Enable */
+
+#define USART1_PCLK_EN()      (RCC->APB2ENR   |= (1U << 4))
+#define USART2_PCLK_EN()      (RCC->APB1LENR |= (1U << 17))
+#define USART3_PCLK_EN()      (RCC->APB1LENR |= (1U << 18))
+#define UART4_PCLK_EN()       (RCC->APB1LENR |= (1U << 19))
+#define UART5_PCLK_EN()       (RCC->APB1LENR |= (1U << 20))
+#define USART6_PCLK_EN()      (RCC->APB2ENR   |= (1U << 5))
+#define UART7_PCLK_EN()       (RCC->APB1LENR |= (1U << 30))
+#define UART8_PCLK_EN()       (RCC->APB1LENR |= (1U << 31))
+
+/* USART Peripheral Clock Disable */
+
+#define USART1_PCLK_DI()      (RCC->APB2ENR   &= ~(1U << 4))
+#define USART2_PCLK_DI()      (RCC->APB1LENR &= ~(1U << 17))
+#define USART3_PCLK_DI()      (RCC->APB1LENR &= ~(1U << 18))
+#define UART4_PCLK_DI()       (RCC->APB1LENR &= ~(1U << 19))
+#define UART5_PCLK_DI()       (RCC->APB1LENR &= ~(1U << 20))
+#define USART6_PCLK_DI()      (RCC->APB2ENR   &= ~(1U << 5))
+#define UART7_PCLK_DI()       (RCC->APB1LENR &= ~(1U << 30))
+#define UART8_PCLK_DI()       (RCC->APB1LENR &= ~(1U << 31))
+
+/******************************************************************************
+ *                         USART Peripheral Reset
+ ******************************************************************************/
+
+#define USART1_REG_RESET() \
+do { \
+    RCC->APB2RSTR |= (1U << 4); \
+    RCC->APB2RSTR &= ~(1U << 4); \
+} while(0)
+
+#define USART2_REG_RESET() \
+do { \
+    RCC->APB1LRSTR |= (1U << 17); \
+    RCC->APB1LRSTR &= ~(1U << 17); \
+} while(0)
+
+#define USART3_REG_RESET() \
+do { \
+    RCC->APB1LRSTR |= (1U << 18); \
+    RCC->APB1LRSTR &= ~(1U << 18); \
+} while(0)
+
+#define UART4_REG_RESET() \
+do { \
+    RCC->APB1LRSTR |= (1U << 19); \
+    RCC->APB1LRSTR &= ~(1U << 19); \
+} while(0)
+
+#define UART5_REG_RESET() \
+do { \
+    RCC->APB1LRSTR |= (1U << 20); \
+    RCC->APB1LRSTR &= ~(1U << 20); \
+} while(0)
+
+#define USART6_REG_RESET() \
+do { \
+    RCC->APB2RSTR |= (1U << 5); \
+    RCC->APB2RSTR &= ~(1U << 5); \
+} while(0)
+
+#define UART7_REG_RESET() \
+do { \
+    RCC->APB1LRSTR |= (1U << 30); \
+    RCC->APB1LRSTR &= ~(1U << 30); \
+} while(0)
+
+#define UART8_REG_RESET() \
+do { \
+    RCC->APB1LRSTR |= (1U << 31); \
+    RCC->APB1LRSTR &= ~(1U << 31); \
+} while(0)
+
 #endif

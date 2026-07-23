@@ -1,1 +1,10 @@
-../Src/main.c:60:5:main	1
+../Src/main.c:41:13:UART_PrintDecimal	4
+../Src/main.c:66:13:UART_PrintHex	3
+../Src/main.c:87:13:UART_PrintReleaseBanner	1
+../Src/main.c:114:13:UART_PrintConfiguration	1
+../Src/main.c:167:13:UART_PrintInitializationStatus	1
+../Src/main.c:226:13:UART_RunTransmitTest	1
+../Src/main.c:289:13:UART_RunReceiveTest	2
+../Src/main.c:377:13:UART_PrintLiveMonitor	21
+../Src/main.c:494:6:UART_Task	6
+../Src/main.c:713:5:main	1

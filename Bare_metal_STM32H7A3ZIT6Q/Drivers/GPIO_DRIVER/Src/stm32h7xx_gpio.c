@@ -433,117 +433,111 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle)
     uint32_t temp = 0U;
 
     /********************************************************
-     * 1. If NOT interrupt mode → configure MODER normally
+     * 1. MODE CONFIGURATION
      ********************************************************/
     if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <= GPIO_MODE_ANALOG)
     {
         temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode <<
                (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
-        pGPIOHandle->pGPIOx->MODER &= ~(0x3U <<
-               (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+        /* Clear existing mode */
+        pGPIOHandle->pGPIOx->MODER &=
+            ~(0x3U << (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
+        /* Set new mode */
         pGPIOHandle->pGPIOx->MODER |= temp;
     }
     else
-    {/* Enable SYSCFG clock */
-    	//SYSCFG_PCLK_EN();
-    	  /************************************************
-    	     * Force pin into INPUT mode for EXTI
-    	     ************************************************/
-    	    pGPIOHandle->pGPIOx->MODER &=
-    	        ~(0x3U << (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+    {
+        /* EXTI Configuration (Keep your existing EXTI code here) */
 
-    	/* Get pin number */
-    	uint8_t pinNumber =
-    	        pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber;
+        pGPIOHandle->pGPIOx->MODER &=
+            ~(0x3U << (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
-    	uint8_t exticr_index = pinNumber / 4;
+        uint8_t pinNumber   = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber;
+        uint8_t exticrIndex = pinNumber / 4U;
+        uint8_t exticrPos   = pinNumber % 4U;
+        uint8_t portCode    = GPIO_BASEADDR_TO_CODE(pGPIOHandle->pGPIOx);
 
-    	/* Find field position inside EXTICR */
-    	uint8_t exticr_pos = pinNumber % 4;
+        SYSCFG->EXTICR[exticrIndex] &=
+            ~(0xFU << (exticrPos * 4U));
 
-    	/* Get GPIO port code */
-    	uint8_t portcode =
-    	        GPIO_BASEADDR_TO_CODE(pGPIOHandle->pGPIOx);
+        SYSCFG->EXTICR[exticrIndex] |=
+            (portCode << (exticrPos * 4U));
 
-    	/* Clear the 4-bit field */
-    	SYSCFG->EXTICR[exticr_index] &=
-    	        ~(0xFU << (exticr_pos * 4));
+        if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_FT)
+        {
+            EXTI->FTSR1 |= (1U << pinNumber);
+            EXTI->RTSR1 &= ~(1U << pinNumber);
+        }
+        else if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RT)
+        {
+            EXTI->RTSR1 |= (1U << pinNumber);
+            EXTI->FTSR1 &= ~(1U << pinNumber);
+        }
+        else if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RFT)
+        {
+            EXTI->FTSR1 |= (1U << pinNumber);
+            EXTI->RTSR1 |= (1U << pinNumber);
+        }
 
-    	/* Write the GPIO port code */
-    	SYSCFG->EXTICR[exticr_index] |=
-    	        (portcode << (exticr_pos * 4));
+        EXTI->CPUIMR1 |= (1U << pinNumber);
 
-    	if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode
-    	        == GPIO_MODE_IT_FT)
-    	{
-    	    EXTI->FTSR1 |= (1U << pinNumber);
-    	    EXTI->RTSR1 &= ~(1U << pinNumber);
-    	}
-    	else if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode
-    	        == GPIO_MODE_IT_RT)
-    	{
-    	    EXTI->RTSR1 |= (1U << pinNumber);
-    	    EXTI->FTSR1 &= ~(1U << pinNumber);
-    	}
-    	else if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode
-    	        == GPIO_MODE_IT_RFT)
-    	{
-    	    EXTI->FTSR1 |= (1U << pinNumber);
-    	    EXTI->RTSR1 |= (1U << pinNumber);
-    	}
-
-    	 /* Step 7 */
-    	    EXTI->CPUIMR1 = (1U << pinNumber);
-
-
-    	   GPIO_IRQPriorityConfig(IRQ_NO_EXTI15_10, 15);
-
-    	   GPIO_IRQInterruptConfig(IRQ_NO_EXTI15_10, ENABLE);
-
+        GPIO_IRQPriorityConfig(IRQ_NO_EXTI15_10, 15);
+        GPIO_IRQInterruptConfig(IRQ_NO_EXTI15_10, ENABLE);
     }
 
     /********************************************************
-     * 3. OUTPUT TYPE
+     * 2. OUTPUT TYPE
      ********************************************************/
-    temp = 0U;
-
     temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinOPType <<
            pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
 
-    pGPIOHandle->pGPIOx->OTYPER &= ~(1U <<
-           pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
+    pGPIOHandle->pGPIOx->OTYPER &=
+        ~(1U << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
 
     pGPIOHandle->pGPIOx->OTYPER |= temp;
 
     /********************************************************
-     * 4. SPEED CONFIG
+     * 3. OUTPUT SPEED
      ********************************************************/
-    temp = 0U;
-
     temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinSpeed <<
            (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
-    pGPIOHandle->pGPIOx->OSPEEDR &= ~(0x3U <<
-           (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+    pGPIOHandle->pGPIOx->OSPEEDR &=
+        ~(0x3U << (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
     pGPIOHandle->pGPIOx->OSPEEDR |= temp;
 
     /********************************************************
-     * 5. PULL-UP / PULL-DOWN
+     * 4. PULL-UP / PULL-DOWN
      ********************************************************/
-    temp = 0U;
-
     temp = (pGPIOHandle->GPIO_PinConfig.GPIO_PinPuPdControl <<
            (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
-    pGPIOHandle->pGPIOx->PUPDR &= ~(0x3U <<
-           (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
+    pGPIOHandle->pGPIOx->PUPDR &=
+        ~(0x3U << (2U * pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber));
 
     pGPIOHandle->pGPIOx->PUPDR |= temp;
-}
 
+    /********************************************************
+     * 5. ALTERNATE FUNCTION CONFIGURATION
+     ********************************************************/
+    if(pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_ALTFN)
+    {
+        uint32_t pin      = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber;
+        uint32_t regIndex = pin / 8U;
+        uint32_t regPos   = (pin % 8U) * 4U;
+
+        /* Clear existing AF */
+        pGPIOHandle->pGPIOx->AFR[regIndex] &=
+            ~(0xFU << regPos);
+
+        /* Program AF */
+        pGPIOHandle->pGPIOx->AFR[regIndex] |=
+            ((uint32_t)pGPIOHandle->GPIO_PinConfig.GPIO_PinAltFunMode << regPos);
+    }
+}
 /*********************************************************************
  * @fn          - GPIO_DeInit
  *
