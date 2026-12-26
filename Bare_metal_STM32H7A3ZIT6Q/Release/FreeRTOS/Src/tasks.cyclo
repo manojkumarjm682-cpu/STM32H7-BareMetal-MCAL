@@ -33,6 +33,7 @@
 ../FreeRTOS/Src/tasks.c:5591:6:vTaskInternalSetTimeOutState	1
 ../FreeRTOS/Src/tasks.c:5603:12:xTaskCheckForTimeOut	5
 ../FreeRTOS/Src/tasks.c:5672:6:vTaskMissedYield	1
+../FreeRTOS/Src/tasks.c:6445:17:uxTaskGetStackHighWaterMark	3
 ../FreeRTOS/Src/tasks.c:6555:22:xTaskGetCurrentTaskHandle	1
 ../FreeRTOS/Src/tasks.c:6590:18:xTaskGetCurrentTaskHandleForCore	2
 ../FreeRTOS/Src/tasks.c:6655:16:xTaskPriorityInherit	6

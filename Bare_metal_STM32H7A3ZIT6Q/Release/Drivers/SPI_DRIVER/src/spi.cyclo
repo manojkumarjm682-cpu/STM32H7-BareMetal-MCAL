@@ -1,0 +1,10 @@
+../Drivers/SPI_DRIVER/src/spi.c:249:13:SPI_EnableClock	7
+../Drivers/SPI_DRIVER/src/spi.c:14:13:SPI_Log	1
+../Drivers/SPI_DRIVER/src/spi.c:81:6:SPI_init	7
+../Drivers/SPI_DRIVER/src/spi.c:236:6:SPI_dinit	8
+../Drivers/SPI_DRIVER/src/spi.c:375:16:SPI_Transmit	9
+../Drivers/SPI_DRIVER/src/spi.c:527:16:SPI_Receive	6
+../Drivers/SPI_DRIVER/src/spi.c:567:16:SPI_TransmitReceive	10
+../Drivers/SPI_DRIVER/src/spi.c:665:6:SPI_CS_High	1
+../Drivers/SPI_DRIVER/src/spi.c:675:6:SPI_CS_Low	1
+../Drivers/SPI_DRIVER/src/spi.c:685:16:SPI_GetRegisterSnapshot	4

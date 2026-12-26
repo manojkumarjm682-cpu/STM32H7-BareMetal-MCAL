@@ -24,6 +24,7 @@ C_DEPS :=
 SUBDIRS := \
 Drivers/GPIO_DRIVER/Src \
 Drivers/RCC_DRIVER/Src \
+Drivers/SPI_DRIVER/src \
 Drivers/UART_DRIVER/src \
 FreeRTOS/Src \
 Src \

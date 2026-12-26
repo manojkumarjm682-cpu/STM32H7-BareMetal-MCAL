@@ -36,6 +36,8 @@
 ../FreeRTOS/Src/tasks.c:5817:8:prvIdleTask	16	static,ignoring_inline_asm
 ../FreeRTOS/Src/tasks.c:6083:13:prvInitialiseTaskLists	16	static
 ../FreeRTOS/Src/tasks.c:6115:13:prvCheckTasksWaitingTermination	16	static
+../FreeRTOS/Src/tasks.c:6380:35:prvTaskCheckFreeStackSpace	24	static
+../FreeRTOS/Src/tasks.c:6445:17:uxTaskGetStackHighWaterMark	32	static
 ../FreeRTOS/Src/tasks.c:6478:17:prvDeleteTCB	16	static
 ../FreeRTOS/Src/tasks.c:6531:13:prvResetNextTaskUnblockTime	4	static
 ../FreeRTOS/Src/tasks.c:6555:22:xTaskGetCurrentTaskHandle	16	static

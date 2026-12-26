@@ -14,7 +14,8 @@ Src/main.o: ../Src/main.c \
  /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart.h \
  /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart_types.h \
  /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart_cfg.h \
- /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart_reg.h
+ /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/SPI_DRIVER/Inc/spi.h \
+ /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/SPI_DRIVER/Inc/spi_types.h
 /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/FreeRTOS/include/FreeRTOS.h:
 ../Inc/FreeRTOSConfig.h:
 /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/FreeRTOS/include/projdefs.h:
@@ -30,4 +31,5 @@ Src/main.o: ../Src/main.c \
 /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart.h:
 /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart_types.h:
 /Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart_cfg.h:
-/Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/UART_DRIVER/Inc/uart_reg.h:
+/Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/SPI_DRIVER/Inc/spi.h:
+/Users/manoj/Desktop/STM32/UART/STM32H7-BareMetal-MCAL/Bare_metal_STM32H7A3ZIT6Q/Drivers/SPI_DRIVER/Inc/spi_types.h:

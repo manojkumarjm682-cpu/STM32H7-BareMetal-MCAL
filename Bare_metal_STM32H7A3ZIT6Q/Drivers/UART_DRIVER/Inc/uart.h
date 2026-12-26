@@ -399,4 +399,6 @@ void USART_EnableRxDMA(USART_ChannelType Channel);
  */
 void USART_DisableRxDMA(USART_ChannelType Channel);
 
+void UART_ApplicationStart(void);
+
 #endif /* UART_H_ */

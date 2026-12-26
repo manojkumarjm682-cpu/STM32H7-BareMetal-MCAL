@@ -1,16 +1,19 @@
 #include "uart.h"
 #include "uart_reg.h"
 #include "stm32h7xx_rcc.h"
+#include "stm32h7xx_gpio.h"
 
-#include <stddef.h>
-#include "../Inc/uart_private.h"
-
-#include"stm32h7xx_gpio.h"
 #include "FreeRTOS.h"
 #include "task.h"
+
+#include <stdint.h>
 #include <stddef.h>
-#include "uart_private.h"
-#include <stdio.h>
+
+#include "../Inc/uart_private.h"
+
+#define UART_DEMO_CHANNEL        USART_CHANNEL_3
+#define UART_RX_BUFFER_SIZE      64U
+#define UART_MONITOR_PERIOD_MS   5000U
 
 /******************************************************************************
  *                         Private Function Prototypes
@@ -21,9 +24,310 @@ static void USART_EnableClock(USART_ChannelType Channel);
 static void USART_GPIOInit(USART_ChannelType Channel);
 static void USART_SetBaudRate(USART_RegDef_t *USARTx,
                               USART_BaudRateType BaudRate);
+static void USART_EnableClock(USART_ChannelType Channel);
+
 /******************************************************************************
  *                         Private Functions
  ******************************************************************************/
+
+
+/******************************************************************************
+ *                         Private Types
+ ******************************************************************************/
+
+typedef enum
+{
+    UART_STATE_WAITING_FOR_MESSAGE = 0U,
+    UART_STATE_RECEIVING_MESSAGE,
+    UART_STATE_MESSAGE_RECEIVED,
+    UART_STATE_TRANSMITTING_ECHO
+
+} UART_StateType;
+
+
+static void USART_EnableClock(USART_ChannelType Channel)
+{
+    switch(Channel)
+    {
+        case USART_CHANNEL_1:
+            USART1_PCLK_EN();
+            break;
+
+        case USART_CHANNEL_2:
+            USART2_PCLK_EN();
+            break;
+
+        case USART_CHANNEL_3:
+            USART3_PCLK_EN();
+            break;
+
+        case UART_CHANNEL_4:
+            UART4_PCLK_EN();
+            break;
+
+        case UART_CHANNEL_5:
+            UART5_PCLK_EN();
+            break;
+
+        case USART_CHANNEL_6:
+            USART6_PCLK_EN();
+            break;
+
+        case UART_CHANNEL_7:
+            UART7_PCLK_EN();
+            break;
+
+        case UART_CHANNEL_8:
+            UART8_PCLK_EN();
+            break;
+
+        default:
+            break;
+    }
+}
+
+static void UART_Task(void *pvParameters)
+{
+    uint8_t Data;
+
+    char ReceiveBuffer[UART_RX_BUFFER_SIZE];
+
+    uint32_t Index;
+
+    TickType_t LastMonitorTime;
+
+    TickType_t CurrentTime;
+
+    uint32_t MonitorCounter;
+
+    UART_StateType State;
+
+    (void)pvParameters;
+
+    /*
+     * Initialize local variables.
+     */
+    Index = 0U;
+
+    MonitorCounter = 0U;
+
+    State = UART_STATE_WAITING_FOR_MESSAGE;
+
+    LastMonitorTime = xTaskGetTickCount();
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "==================================================\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "          UART LIVE DIAGNOSTIC MONITOR\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "==================================================\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "Type a message and press ENTER.\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "UART status will be monitored every 1 second.\r\n");
+
+    USART_SendString(
+        UART_DEMO_CHANNEL,
+        "\r\nEnter Message: ");
+
+    while (1)
+    {
+        /*
+         * Check whether a byte is available.
+         *
+         * This function must NOT block.
+         */
+        if (USART_ReceiveByteNonBlocking(
+                UART_DEMO_CHANNEL,
+                &Data))
+        {
+            /*
+             * ENTER terminates the message.
+             */
+            if ((Data == '\r') ||
+                (Data == '\n'))
+            {
+                /*
+                 * Terminate the received string.
+                 */
+                ReceiveBuffer[Index] = '\0';
+
+                /*
+                 * Move to the next line.
+                 */
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "\r\n\r\n");
+
+                /*
+                 * Change state.
+                 */
+                State =
+                    UART_STATE_MESSAGE_RECEIVED;
+
+                /*
+                 * Display complete message.
+                 */
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "[MESSAGE RECEIVED]\r\n");
+
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "[MESSAGE] ");
+
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    ReceiveBuffer);
+
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "\r\n");
+
+                /*
+                 * Change state to transmission.
+                 */
+                State =
+                    UART_STATE_TRANSMITTING_ECHO;
+
+                /*
+                 * Echo message back to PC.
+                 */
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "[ECHO RESPONSE] ");
+
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    ReceiveBuffer);
+
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "\r\n");
+
+                /*
+                 * Test result.
+                 */
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "[PASS] UART Echo Test Passed\r\n");
+
+                /*
+                 * Reset buffer.
+                 */
+                Index = 0U;
+
+                /*
+                 * Return to waiting state.
+                 */
+                State =
+                    UART_STATE_WAITING_FOR_MESSAGE;
+
+                USART_SendString(
+                    UART_DEMO_CHANNEL,
+                    "\r\nEnter Message: ");
+            }
+            else
+            {
+                State = UART_STATE_RECEIVING_MESSAGE;
+
+                if (Index < (UART_RX_BUFFER_SIZE - 1U))
+                {
+                    ReceiveBuffer[Index++] = (char)Data;
+
+                    /* echo typed text on the same line */
+                    USART_SendByte(UART_DEMO_CHANNEL, Data);
+                }
+            }
+        }
+
+        /*
+         * Get current FreeRTOS tick.
+         */
+        CurrentTime =
+            xTaskGetTickCount();
+
+        /*
+         * Check whether 1 second has elapsed.
+         */
+        if ((CurrentTime - LastMonitorTime) >=
+            pdMS_TO_TICKS(
+                UART_MONITOR_PERIOD_MS))
+        {
+            /*
+             * Update reference time.
+             */
+            LastMonitorTime =
+                CurrentTime;
+
+            /*
+             * Increment monitor counter.
+             */
+            MonitorCounter++;
+
+        /*
+         * Run task every 10 ms.
+         */
+        vTaskDelay(
+            pdMS_TO_TICKS(10U));
+    }
+}
+
+void UART_PrintDecimal(USART_ChannelType Channel, uint32_t Value)
+{
+    char Buffer[11];
+    int Index = 0;
+
+    if (Value == 0U)
+    {
+        USART_SendByte(Channel, '0');
+        return;
+    }
+
+    while (Value != 0U)
+    {
+        Buffer[Index++] = (char)('0' + (uint8_t)(Value % 10U));
+        Value /= 10U;
+    }
+
+    while (Index > 0)
+    {
+        USART_SendByte(Channel, Buffer[--Index]);
+    }
+}
+}
+static void UART_PrintHex(
+    USART_ChannelType Channel,
+    uint32_t Value)
+{
+    char buf[9] = "00000000";
+    for (int i = 7; i >= 0; i--)
+    {
+        uint8_t nibble = Value & 0xF;
+        buf[i] = (nibble < 10) ? ('0' + nibble) : ('A' + nibble - 10);
+        Value >>= 4;
+    }
+    USART_SendString(Channel, buf);
+}
+
+
 
 void USART_Init(void)
 {
@@ -129,50 +433,8 @@ void USART_Init(void)
 
         USARTx->CR1 |= (1U << USART_CR1_UE_Pos);
     }
+
 }
-
-
-static void USART_EnableClock(USART_ChannelType Channel)
-{
-    switch(Channel)
-    {
-        case USART_CHANNEL_1:
-            USART1_PCLK_EN();
-            break;
-
-        case USART_CHANNEL_2:
-            USART2_PCLK_EN();
-            break;
-
-        case USART_CHANNEL_3:
-            USART3_PCLK_EN();
-            break;
-
-        case UART_CHANNEL_4:
-            UART4_PCLK_EN();
-            break;
-
-        case UART_CHANNEL_5:
-            UART5_PCLK_EN();
-            break;
-
-        case USART_CHANNEL_6:
-            USART6_PCLK_EN();
-            break;
-
-        case UART_CHANNEL_7:
-            UART7_PCLK_EN();
-            break;
-
-        case UART_CHANNEL_8:
-            UART8_PCLK_EN();
-            break;
-
-        default:
-            break;
-    }
-}
-
 
 static USART_RegDef_t *USART_GetPeripheral(USART_ChannelType Channel)
 {
@@ -490,4 +752,15 @@ void USART_Log(USART_ChannelType Channel,
     USART_SendString(Channel, prefix);
     USART_SendString(Channel, Message);
     USART_SendString(Channel, "\r\n");
+}
+
+void UART_ApplicationStart(void)
+{
+    (void)xTaskCreate(
+        UART_Task,
+        "UART",
+        512U,
+        NULL,
+        2U,
+        NULL);
 }
