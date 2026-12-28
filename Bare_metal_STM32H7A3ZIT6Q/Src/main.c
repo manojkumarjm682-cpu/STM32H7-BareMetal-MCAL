@@ -107,29 +107,17 @@ static void SPI_DebugTask(void *argument)
         for (uint8_t TxData = 1U; TxData <= 20U; TxData++)
         {
             uint8_t RxData = 0U;
-            SPI_StatusType Status;
-
-            Status = SPI_TransmitReceive(
-                         SPI_CHANNEL_1,
-                         TxData,
-                         &RxData
-                     );
+            SPI_StatusType Status =
+                SPI_TransmitReceive(SPI_CHANNEL_1, TxData, &RxData);
 
             USART_SendString(2, "SPI Tx = ");
             UART_SendHex8(2, TxData);
-
-            USART_SendString(2, ", Rx = ");
+            USART_SendString(2, " Rx = ");
             UART_SendHex8(2, RxData);
-            USART_SendString(2, "\r\n");
 
-            if (Status == E_OK)
-            {
-                USART_SendString(2, "SPI Transfer: SUCCESS\r\n");
-            }
-            else
-            {
-                USART_SendString(2, "SPI Transfer: FAILED\r\n");
-            }
+            USART_SendString(2, Status == SPI_STATUS_OK
+                                 ? ", SPI transfer: SUCCESS\r\n"
+                                 : ", SPI transfer: FAILED\r\n");
         }
 
 

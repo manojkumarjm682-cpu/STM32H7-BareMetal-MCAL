@@ -11,22 +11,6 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-static void SPI_Log(const char *format, ...)
-{
-    char message[128];
-    va_list args;
-
-    va_start(args, format);
-    (void)vsnprintf(message, sizeof(message), format, args);
-    va_end(args);
-
-    (void)printf("UART TASK 2 MANOJKUMAR J M\r\n");
-    (void)printf("UART Task Running\r\n");
-    (void)printf("%s\r\n", message);
-    (void)fflush(stdout);
-}
-
-#define SPI_LOG(...) SPI_Log(__VA_ARGS__)
 
 void SPI_init(void);
 void SPI_dinit(void);
@@ -51,7 +35,6 @@ void SPI_CS_Low(void);
 
 static void SPI1_Clock_Init(void)
 {
-    SPI_LOG("SPI1 clock init: enabling HSI");
 
     /* Step 1: Enable HSI */
     RCC->CR |= (1UL << 0U);
@@ -61,8 +44,6 @@ static void SPI1_Clock_Init(void)
     {
         /* Wait */
     }
-
-    SPI_LOG("HSI ready; selecting HSI as CLKP");
 
     /* Step 3: Select HSI as peripheral clock (CLKP)
      * CKPERSEL[29:28] = 00
@@ -75,7 +56,6 @@ static void SPI1_Clock_Init(void)
     RCC->CDCCIP1R &= ~(7UL << 12U);
     RCC->CDCCIP1R |=  (4UL << 12U);
 
-    SPI_LOG("SPI1 kernel clock source configured to CLKP (HSI)");
 }
 
 void SPI_init(void)
@@ -83,20 +63,13 @@ void SPI_init(void)
     uint32_t Index_u32;
     SPI_Reg_Def_t *SPITx = NULL;
 
-    SPI_LOG("SPI init: %lu configured channel(s)",
-            (unsigned long)SPI_NumberOfChannels);
-
     for (Index_u32 = 0U; Index_u32 < SPI_NumberOfChannels; Index_u32++)
     {
-        SPI_LOG("Initializing channel %lu",
-                (unsigned long)SPI_Config[Index_u32].Channel);
-
         SPI_EnableClock(SPI_Config[Index_u32].Channel);
         SPITx = SPI_GetPeripheral(SPI_Config[Index_u32].Channel);
 
         if (SPITx == NULL)
         {
-            SPI_LOG("ERROR: invalid SPI channel");
             continue;
         }
 
@@ -226,22 +199,16 @@ void SPI_init(void)
          *--------------------------------------------------*/
         SPITx->SPI_CR1 |= (1U << 0);
 
-        SPI_LOG("Channel %lu configured; enabling SPI",
-                (unsigned long)SPI_Config[Index_u32].Channel);
     }
 
-    SPI_LOG("SPI init complete");
 }
 
 void SPI_dinit(void)
 {
     uint32_t Index_u32;
 
-    SPI_LOG("SPI deinit");
     for (Index_u32 = 0; Index_u32 < SPI_NumberOfChannels; Index_u32++)
     {
-        SPI_LOG("Disabling channel %lu",
-                (unsigned long)SPI_Config[Index_u32].Channel);
         SPI_DisableClock(SPI_Config[Index_u32].Channel);
     }
 }
@@ -374,159 +341,91 @@ static void SPI_GPIO_Init(SPI_ChannelType Channel)
 
 SPI_StatusType SPI_Transmit(uint32_t Channel, uint8_t Data)
 {
-    SPI_LOG("TX start: channel=%lu data=0x%02X",
-            (unsigned long)Channel, (unsigned int)Data);
-
-    SPI_Reg_Def_t *SPITx = NULL;
-
+    SPI_Reg_Def_t *SPITx = SPI_GetPeripheral((SPI_ChannelType)Channel);
     uint32_t Timeout_u32 = 0U;
-    uint8_t DummyRx_u8 = 0U;
+    uint8_t DummyRx_u8;
 
-
-    /*--------------------------------------------------
-     * STEP 1: Get SPI peripheral
-     *--------------------------------------------------*/
-
-    SPITx = SPI_GetPeripheral(Channel);
-
+    /* STEP 1: Validate the SPI channel. */
     if (SPITx == NULL)
     {
-        SPI_LOG("TX error: invalid channel=%lu", (unsigned long)Channel);
-        return E_NOT_OK;
+        return SPI_RESULT_ERROR;
     }
 
-
-    /*--------------------------------------------------
-     * STEP 2: Disable SPI before configuring TSIZE
-     *
-     * SPE = 0 -> SPI disabled
-     *--------------------------------------------------*/
-
+    /* STEP 2: Disable SPI before configuring the transfer size. */
     SPITx->SPI_CR1 &= ~SPI_CR1_SPE;
 
-
-    /*--------------------------------------------------
-     * STEP 3: Clear previous EOT flag
-     *--------------------------------------------------*/
-
+    /* STEP 3: Clear the previous end-of-transfer flag. */
     SPITx->SPI_IFCR = SPI_IFCR_EOTC;
 
-
-    /*--------------------------------------------------
-     * STEP 4: Configure transfer size
-     *
-     * TSIZE = 1
-     * One data frame = 8 bits
-     *--------------------------------------------------*/
-
+    /* STEP 4: Configure TSIZE for one frame. */
     SPITx->SPI_CR2 &= ~SPI_CR2_TSIZE_MASK;
-
     SPITx->SPI_CR2 |= 1U;
 
+    /* STEP 5: Select the external slave. */
+    SPI_CS_Low();
 
-    /*--------------------------------------------------
-     * STEP 5: Enable SPI peripheral
-     *
-     * SPE = 1
-     *--------------------------------------------------*/
-
+    /* STEP 6: Enable SPI and start the master transfer. */
     SPITx->SPI_CR1 |= SPI_CR1_SPE;
-
-
-    /*--------------------------------------------------
-     * STEP 6: Start master transfer
-     *
-     * CSTART = 1
-     *--------------------------------------------------*/
-
     SPITx->SPI_CR1 |= SPI_CR1_CSTART;
 
-
-    /*--------------------------------------------------
-     * STEP 7: Wait until TX FIFO is ready
-     *
-     * TXP = 1 -> TX FIFO can accept data
-     *--------------------------------------------------*/
-
+    /* STEP 7: Wait until the transmit FIFO can accept data. */
     Timeout_u32 = 0U;
-
     while ((SPITx->SPI_SR & SPI_SR_TXP) == 0U)
     {
         if (++Timeout_u32 >= SPI_TIMEOUT)
         {
-            SPI_LOG("TX timeout waiting for TXP");
-            return SPI_STATUS_TIMEOUT;
+            goto SPI_Transmit_Timeout;
         }
     }
 
+    /* STEP 8: Write the byte; this generates the SPI clocks. */
     *((volatile uint8_t *)&SPITx->SPI_TXDR) = Data;
-    SPI_LOG("TX byte written");
 
-    /*--------------------------------------------------
-     * STEP 8: Wait until RX FIFO has received data
-     *
-     * RXP = 1 -> Received data available
-     *--------------------------------------------------*/
-
+    /* STEP 9: Wait for the simultaneously received frame. */
     Timeout_u32 = 0U;
-
     while ((SPITx->SPI_SR & SPI_SR_RXP) == 0U)
     {
         if (++Timeout_u32 >= SPI_TIMEOUT)
         {
-            SPI_LOG("TX timeout waiting for RXP");
-            return SPI_STATUS_TIMEOUT;
+            goto SPI_Transmit_Timeout;
         }
     }
 
+    /* STEP 10: Read and discard the received frame. */
     DummyRx_u8 = *((volatile uint8_t *)&SPITx->SPI_RXDR);
+    (void)DummyRx_u8;
 
-
-    /*--------------------------------------------------
-     * STEP 9: Wait until transfer is complete
-     *
-     * EOT = 1 -> End Of Transfer
-     *--------------------------------------------------*/
-
+    /* STEP 11: Wait for the transfer to finish. */
     Timeout_u32 = 0U;
-
     while ((SPITx->SPI_SR & SPI_SR_EOT) == 0U)
     {
         if (++Timeout_u32 >= SPI_TIMEOUT)
         {
-            SPI_LOG("TX timeout waiting for EOT");
-            return SPI_STATUS_TIMEOUT;
+            goto SPI_Transmit_Timeout;
         }
     }
 
-
-    /*--------------------------------------------------
-     * STEP 10: Clear EOT flag
-     *--------------------------------------------------*/
-
+    /* STEP 12: Clear EOT and disable SPI. */
     SPITx->SPI_IFCR = SPI_IFCR_EOTC;
-
-
-    /*--------------------------------------------------
-     * STEP 11: Disable SPI after this transaction
-     *
-     * Allows TSIZE to be configured for the next call.
-     *--------------------------------------------------*/
-
     SPITx->SPI_CR1 &= ~SPI_CR1_SPE;
 
+    /* STEP 13: Deselect the external slave. */
+    SPI_CS_High();
 
-    /* Avoid compiler warning */
-    (void)DummyRx_u8;
+    return SPI_RESULT_OK;
 
+SPI_Transmit_Timeout:
+    /* STEP 14: Stop the transfer and clean up after a timeout. */
+    SPITx->SPI_CR1 &= ~SPI_CR1_CSTART;
+    SPITx->SPI_CR1 &= ~SPI_CR1_SPE;
+    SPITx->SPI_IFCR = SPI_IFCR_EOTC;
+    SPI_CS_High();
 
-    SPI_LOG("TX complete");
-    return E_OK;
+    return SPI_RESULT_TIMEOUT;
 }
 
 SPI_StatusType SPI_Receive(uint32_t Channel, uint8_t *Data)
 {
-    SPI_LOG("RX start: channel=%lu", (unsigned long)Channel);
 
     SPI_Reg_Def_t *SPIRx = NULL;
     uint32_t Timeout_u32 = 0U;
@@ -538,7 +437,6 @@ SPI_StatusType SPI_Receive(uint32_t Channel, uint8_t *Data)
 
     if ((SPIRx == NULL) || (Data == NULL))
     {
-        SPI_LOG("RX error: invalid channel or null data pointer");
         return E_NOT_OK;
     }
 
@@ -551,13 +449,11 @@ SPI_StatusType SPI_Receive(uint32_t Channel, uint8_t *Data)
     {
         if (++Timeout_u32 >= SPI_TIMEOUT)
         {
-            SPI_LOG("RX timeout waiting for data");
             return SPI_STATUS_TIMEOUT;
         }
     }
 
     *Data = SPIRx->SPI_RXDR;
-    SPI_LOG("RX complete: data=0x%02X", (unsigned int)*Data);
     return E_OK;
 }
 
@@ -669,7 +565,6 @@ void SPI_CS_High(void)
     GPIOHandle.pGPIOx = GPIOB;
 
     GPIOHandle.pGPIOx->BSRR = (1UL << SPI_CS_PIN);
-    SPI_LOG("CS high");
 }
 
 void SPI_CS_Low(void)
@@ -679,7 +574,6 @@ void SPI_CS_Low(void)
     GPIOHandle.pGPIOx = GPIOB;
 
     GPIOHandle.pGPIOx->BSRR = (1UL << (SPI_CS_PIN + 16U));
-    SPI_LOG("CS low");
 }
 
 SPI_StatusType SPI_GetRegisterSnapshot(

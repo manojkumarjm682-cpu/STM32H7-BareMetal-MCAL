@@ -76,14 +76,21 @@ typedef enum
 } SPI_FirstBitType;
 
 
-/* SPI Status */
+/* Result returned by SPI API functions. */
 typedef enum
 {
-    SPI_STATUS_UNINIT = 0,
-    SPI_STATUS_IDLE,
-    SPI_STATUS_BUSY
-
+    SPI_STATUS_OK = 0,
+    SPI_STATUS_ERROR,
+    SPI_STATUS_TIMEOUT
 } SPI_StatusType;
+
+/* Internal/driver lifecycle state, if needed. */
+typedef enum
+{
+    SPI_STATE_UNINIT = 0,
+    SPI_STATE_IDLE,
+    SPI_STATE_BUSY
+} SPI_StateType;
 
 
 /* SPI FIFO Threshold */
